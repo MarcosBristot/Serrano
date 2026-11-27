@@ -1,11 +1,12 @@
 # Roadmap de evolução tecnológica
 
-Onde a Serrano está e para onde vai. Datas são metas da equipe, alinhadas com o plano de negócio,
-e podem mudar com os pilotos.
+Este documento apresenta o estágio atual da plataforma e as próximas funcionalidades, melhorias
+técnicas e evoluções previstas. As datas são metas da equipe, alinhadas ao plano de negócio, e
+podem ser ajustadas conforme o uso pelos clientes.
 
-**Norte do produto:** todas as máquinas, de todas as marcas, num painel só, com **zero trabalho
-manual**. Hoje, no MVP, o produtor envia pelo painel o arquivo que o monitor já grava; a evolução
-principal é fazer o dado chegar sozinho, direto das plataformas online das fabricantes.
+**Objetivo da evolução:** reunir todas as máquinas da fazenda, de todas as marcas, num único painel,
+sem trabalho manual de coleta. No MVP, o produtor envia pelo painel o arquivo gravado pelo monitor.
+A principal evolução é receber os dados diretamente das plataformas online das fabricantes.
 
 ```mermaid
 timeline
@@ -30,74 +31,57 @@ timeline
              : Zero trabalho manual nas principais marcas
 ```
 
-## Hoje (MVP em produção)
+## Estágio atual (MVP em produção)
 
-- **Coleta:** o produtor envia pelo painel o arquivo do monitor (zip do pendrive, até 10 GB, em
-  partes com novas tentativas automáticas); o sistema reconhece o formato sozinho.
-- Leitura de monitores de várias marcas: ISOBUS (padrão de diversas fabricantes), Trimble
-  (Massey Ferguson), John Deere (Gen4 e GreenStar 3), com o mesmo schema universal.
-- Custo por hectare (L/ha e R$/ha) por máquina, talhão e safra; mapa de calor do consumo.
-- Alertas de ociosidade e consumo com linha de base por máquina; notificação por e-mail e webhook.
-- Equipe com papéis, chaves de API, auditoria, exportação CSV/XLSX, direitos LGPD.
-- 314 testes automatizados, 91% de cobertura, CI completo.
-- Validado com dados reais de 2 fazendas piloto da região de Passo Fundo, com máquinas de marcas
-  diferentes no mesmo painel.
+| Área | Situação |
+|---|---|
+| Coleta de dados | Envio do arquivo do monitor pelo painel ou pela API, até 10 GB, em partes com novas tentativas automáticas. O formato é reconhecido automaticamente. |
+| Marcas e formatos | ISOBUS (padrão de diversas fabricantes), Trimble (Massey Ferguson), John Deere Gen4 e GreenStar 3, convertidos para um schema universal. |
+| Indicadores | Horas de motor e de trabalho, tempo parado, área, diesel por hectare (L/ha) e custo por hectare (R$/ha) por máquina, talhão e safra; mapa de calor do consumo. |
+| Alertas | Ociosidade e consumo acima da linha de base de cada máquina, com notificação por e-mail e webhook. |
+| Gestão | Equipe com papéis, chaves de API, auditoria, exportação CSV/XLSX e direitos do titular (LGPD). |
+| Qualidade | 314 testes automatizados, 91% de cobertura do backend e CI em todo pull request. |
+| Validação | Dados reais de 2 fazendas piloto da região de Passo Fundo, com máquinas de marcas diferentes no mesmo painel. |
 
-## Caminho para o zero trabalho manual
+## Evolução da coleta de dados
 
-| Etapa | Quando | Entrega técnica | Trabalho do produtor |
+| Etapa | Prazo | Entrega técnica | Ação do produtor |
 |---|---|---|---|
-| Hoje · MVP | Em produção | Envio do arquivo pelo painel ou pela API, processamento automático | Envia o arquivo em poucos cliques |
-| Próximo passo | 2º trimestre de 2027 | Primeiro conector com a plataforma online de uma fabricante: OAuth do produtor, sincronização agendada, entrada na mesma fila de jobs | Autoriza a conexão uma vez |
-| Expansão | 2º semestre de 2027 | Conectores para as demais marcas da frota dos clientes, priorizados pela base instalada na região | Nenhum, nas marcas conectadas |
-| Meta | Contínuo | Frota inteira chegando sozinha; envio de arquivo continua para máquinas sem conectividade | Só abre o painel e decide |
+| MVP | Em produção | Envio do arquivo pelo painel ou pela API, com processamento automático | Envia o arquivo do monitor |
+| Primeiro conector | 2º trimestre de 2027 | Integração com a plataforma online de uma fabricante: autorização do produtor (OAuth), sincronização agendada e entrada na mesma fila de processamento | Autoriza a conexão uma única vez |
+| Expansão | 2º semestre de 2027 | Conectores para as demais marcas presentes nas frotas dos clientes, priorizados pela base instalada na região | Nenhuma, nas marcas conectadas |
+| Zero trabalho manual | Contínuo | Frota inteira recebida automaticamente; o envio de arquivo permanece para máquinas sem conectividade | Consulta o painel |
 
-Cada conector é uma nova **porta de entrada**: leitores, métricas, alertas e painel não mudam
-(ver [arquitetura](arquitetura.md)).
+Cada conector é uma nova porta de entrada de dados. Leitores, indicadores, alertas e painel
+permanecem os mesmos (ver [arquitetura](arquitetura.md)).
 
 ## Curto prazo (1º trimestre de 2027)
 
 | Entrega | Detalhe técnico |
 |---|---|
-| **Planos comerciais no sistema** | Tabela `planos` com os 4 planos, limite de usuários além do de máquinas, liberação de recursos por plano (mapa de calor, comparação de safras, manutenção, várias fazendas, webhook, API, XLSX). |
-| Infraestrutura | Sair do notebook: máquina dedicada ou Supabase Pro + contêiner gerenciado em São Paulo; storage em nuvem com política de retenção. |
+| Planos comerciais no sistema | Cadastro dos quatro planos (Essencial, Profissional, Completo e Grupo), limite de usuários por plano (o de máquinas já existe) e liberação de recursos conforme o plano. Os recursos de todos os planos já estão implementados. |
+| Infraestrutura | Migração da produção para servidor dedicado ou nuvem em São Paulo (Supabase Pro e contêiner gerenciado), com armazenamento em nuvem e política de retenção. |
 | E-mail transacional | Provedor dedicado para redefinição de senha, alertas e resumo semanal. |
-| Pilotos pagos | Conversão das fazendas piloto após os 30 dias grátis; acompanhamento dos envios e do uso. |
-| Onboarding | Conta de demonstração, guia de envio do arquivo do monitor, faixa realista de tempo de processamento. |
-| Segurança | MFA para donos, criptografia de disco nos computadores da equipe, teste de intrusão. |
+| Pilotos pagos | Acompanhamento de uso e de envios das fazendas piloto após o período de teste. |
+| Onboarding | Conta de demonstração, guia de envio do arquivo do monitor e estimativa do tempo de processamento. |
+| Segurança | Autenticação em dois fatores para administradores das contas e teste de intrusão. |
 
 ## Médio prazo (2º e 3º trimestres de 2027)
 
 | Entrega | Detalhe técnico |
 |---|---|
-| **Nuvem das fabricantes** (2º tri) | Primeiro conector com a plataforma online de uma fabricante: autorização do produtor por OAuth, tokens guardados cifrados, sincronização agendada e idempotente (sha256), entrada na mesma fila de jobs. Começa pela marca com API aberta e maior presença nas fazendas clientes. |
-| App de campo (2º tri) | Painel como PWA instalável, com alertas push e uso com internet fraca. |
-| Upload retomável (2º tri) | Retomar envio interrompido em conexões rurais. |
-| Mais marcas (3º tri) | Leitores Case IH / New Holland (AFS, Intelliview) e Climate FieldView, seguindo o contrato de adapters. |
-| Cooperativas (3º tri) | Primeira cooperativa: várias unidades e consolidação por grupo. |
+| Nuvem das fabricantes (2º tri) | Primeiro conector: autorização do produtor por OAuth, tokens armazenados cifrados, sincronização agendada e idempotente (SHA-256) e entrada na fila de processamento existente. A primeira fabricante será a de maior presença nas fazendas clientes entre as que oferecem API aberta. |
+| App de campo (2º tri) | Painel como PWA instalável, com alertas push e funcionamento com conexão instável. |
+| Upload retomável (2º tri) | Retomada de envios interrompidos em conexões rurais. |
+| Novas marcas (3º tri) | Leitores Case IH e New Holland (AFS, Intelliview) e Climate FieldView, seguindo o contrato de leitores existente. |
+| Cooperativas (3º tri) | Várias unidades na mesma conta e consolidação por grupo. |
 
 ## Longo prazo (4º trimestre de 2027 em diante)
 
 | Entrega | Detalhe técnico |
 |---|---|
-| **Inteligência preditiva** | Modelos de aprendizado de máquina treinados com a base agregada: previsão de consumo por operação e talhão, detecção de anomalias multivariada, recomendação de manutenção pelo padrão de uso. |
-| Assistente | Perguntas em linguagem natural sobre a frota ("qual talhão teve o maior custo nesta safra?"). |
-| Telemetria nacional | Integração com Stara e Jacto. |
-| Zero trabalho manual | Conectores para as principais marcas da frota dos clientes; envio de arquivo mantido para máquinas sem conectividade. |
-| Cooperativas e grupos | Várias unidades em escala, integração com ERP sob medida. |
-
-## Planos comerciais
-
-Política nova definida pela equipe (todos com **30 dias grátis, sem cartão, sem taxa de instalação
-e sem fidelidade**):
-
-| Plano | Preço | Para quem | Inclui |
-|---|---|---|---|
-| **Essencial** | R$ 250/mês (R$ 2.500/ano) | Quem quer começar a enxergar o diesel | Até 3 máquinas e 2 usuários; todas as marcas e formatos; custo por hectare (L/ha e R$/ha) por máquina e talhão; alertas de ociosidade e consumo no painel |
-| **Profissional** | R$ 400/mês (R$ 4.000/ano) | Quem quer controlar o custo da operação | Até 5 máquinas e 4 usuários; tudo do Essencial; mapa de calor do consumo; comparação de safras; manutenção pelo horímetro |
-| **Completo** (recomendado) | R$ 690/mês (R$ 6.900/ano) | Tudo incluído para integrar e escalar | Até 10 máquinas e 8 usuários; tudo do Profissional; várias fazendas na mesma conta; alertas por e-mail e webhook, resumo semanal e API; exportação XLSX e integração com ERP; auditoria e papéis de usuário; implantação acompanhada e suporte prioritário |
-| **Grupo e Cooperativa** | Sob consulta | Frotas grandes e várias unidades | Mais de 10 máquinas; várias fazendas e unidades; integração com ERP; implantação e suporte dedicados |
-
-**Situação técnica:** os recursos de todos os planos já existem no sistema. Falta a parte comercial
-no código: cadastrar os 4 planos (hoje há um plano único de lançamento), aplicar o limite de
-**usuários** (o de máquinas já existe) e liberar cada recurso conforme o plano.
+| Inteligência preditiva | Modelos de aprendizado de máquina treinados com a base agregada: previsão de consumo por operação e talhão, detecção de anomalias multivariada e recomendação de manutenção pelo padrão de uso. |
+| Assistente de consulta | Perguntas em linguagem natural sobre a frota, por exemplo: qual talhão teve o maior custo na safra. |
+| Novas integrações | Telemetria Stara e Jacto. |
+| Zero trabalho manual | Conectores para as principais marcas das frotas dos clientes. |
+| Grupos e cooperativas | Operação em escala com várias unidades e integração com ERP. |

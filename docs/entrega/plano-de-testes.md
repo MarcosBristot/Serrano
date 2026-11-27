@@ -30,14 +30,14 @@ flowchart LR
     U["Unitários<br/>sem I/O"] --> C["Contrato<br/>todo leitor de formato"]
     C --> R["Regressão<br/>dados reais x linha de base"]
     R --> I["Integração<br/>API + worker + PostGIS real,<br/>como cada papel"]
-    I --> M["Manual / campo<br/>pendrives reais dos pilotos"]
+    I --> M["Manual e campo<br/>arquivos reais dos pilotos"]
 ```
 
 | Nível | Pasta | O que garante |
 |---|---|---|
 | Unitário | [`tests/unit`](../../tests/unit) | Regras de negócio puras (métricas, qualidade, alertas, geo, nomes de talhão, zip, JWT, tenancy) e a própria arquitetura (`domain` não importa FastAPI nem psycopg). |
 | Contrato | [`tests/contrato`](../../tests/contrato) | Todo leitor de formato devolve o mesmo schema universal, trata arquivo vazio e corrompido, e respeita canais que o formato não grava. Marca nova entra só passando nesse contrato. |
-| Regressão | [`tests/regressao`](../../tests/regressao) | Os 3 defeitos encontrados no código original (motor ligado, contador de combustível e saltos de GPS) não voltam. Script extra compara um pendrive real com a linha de base congelada. |
+| Regressão | [`tests/regressao`](../../tests/regressao) | Os 3 defeitos encontrados no código original (motor ligado, contador de combustível e saltos de GPS) não voltam. Um script adicional compara um conjunto de arquivos reais com a linha de base congelada. |
 | Integração | [`tests/integracao`](../../tests/integracao) | API, worker e banco de verdade: cada teste cria um banco novo, aplica todas as migrations e roda como usuário anônimo, autenticado, backend e administrador. |
 | Dados sintéticos | [`tests/sinteticos`](../../tests/sinteticos) | Geradores de arquivos de monitor (`.jdl`, GS3, TSIP do Trimble) com cenários controlados (velocidade, tempo, falhas). |
 
@@ -49,7 +49,7 @@ flowchart LR
 | CT02 | Segurança do banco | Toda tabela pública | Tem RLS ativo; anônimo não acessa nada | Consulta ao catálogo sem exceções | `test_banco.py::test_toda_tabela_publica_tem_rls`, `test_anon_nao_acessa_nada` |
 | CT03 | Autenticação | Requisição sem token, com token expirado ou de outro emissor | 401 `NAO_AUTENTICADO` | Nenhum dado devolvido | `tests/unit/test_jwt.py` |
 | CT04 | Papéis | Leitor tenta enviar arquivo | 403 | Arquivo não é criado | `test_ingestao.py::test_leitor_nao_fazupload` |
-| CT05 | Envio de pendrive | Zip com arquivos de monitor | Cada arquivo vira sessão com métricas, qualidade e alertas | Contagens e totais conferem com o cenário sintético | `test_ingestao.py::test_upload_processa_e_grava_tudo`, `test_zip_do_pendrive` |
+| CT05 | Envio de arquivos do monitor | Zip com arquivos de monitor | Cada arquivo vira sessão com métricas, qualidade e alertas | Contagens e totais conferem com o cenário sintético | `test_ingestao.py::test_upload_processa_e_grava_tudo`, `test_zip_do_pendrive` |
 | CT06 | Envio grande em partes | Arquivo acima de 100 MB em partes de 32 MB | Resultado idêntico ao upload simples | Mesmo SHA-256 e mesma sessão | `test_upload_partes.py::test_partes_juntas_viram_o_mesmo_arquivo_do_upload_simples` |
 | CT07 | Envio inválido | Parte fora de ordem, envio incompleto, acima do limite | Recusado com código explicativo | 422 com `code` correto | `test_upload_partes.py` |
 | CT08 | Arquivo malicioso | Zip-slip (`../`), zip-bomba, zip corrompido | Recusado sem gravar fora da pasta | Nenhum arquivo fora do storage | `test_storage_e_zip.py::test_zip_slip_recusado`, `test_zip_bomba_recusada` |
@@ -72,8 +72,8 @@ flowchart LR
 
 | Cenário | Como | Resultado |
 |---|---|---|
-| Pendrive real John Deere (Gen4 e GS3) | Envio pelo painel em produção | Processado; confiabilidade dos dados 99,7% após a reanálise |
-| Pendrive real Massey Ferguson (Trimble, 1,36 GB, 97 arquivos) | Envio em partes pela internet | 97 de 97 arquivos lidos; 77,4 h de motor, 63,9 h trabalhando, 379 km |
+| Arquivos reais John Deere (Gen4 e GS3) | Envio pelo painel em produção | Processado; confiabilidade dos dados 99,7% após a reanálise |
+| Arquivos reais Massey Ferguson (Trimble, 1,36 GB, 97 arquivos) | Envio em partes pela internet | 97 de 97 arquivos lidos; 77,4 h de motor, 63,9 h trabalhando, 379 km |
 | Formato desconhecido (Case IH/New Holland) | Zip sem formato suportado | Recusado com explicação do que foi encontrado |
 | Painel no celular | Navegação nas telas principais | Layout responsivo |
 

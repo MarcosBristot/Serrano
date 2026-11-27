@@ -27,38 +27,32 @@ A equipe trabalha com **pull requests no GitHub**: cada entrega é uma branch, p
 | 16 | Túnel da Cloudflare em HTTP/2 | 18/11/2026 | [#18](https://github.com/MarcosBristot/Serrano/pull/18) |
 | 17 | Leitor do monitor Trimble (Massey Ferguson) e aviso de formato desconhecido | 19/11/2026 | [#19](https://github.com/MarcosBristot/Serrano/pull/19) |
 | 18 | Implemento padrão da máquina (área para monitores sem implemento) | 24/11/2026 | [#20](https://github.com/MarcosBristot/Serrano/pull/20) |
-| 19 | Documentação técnica para o DemoDay (esta pasta) | 26/11/2026 | [#21](https://github.com/MarcosBristot/Serrano/pull/21) |
-| 20 | Versões em PDF e Word da documentação | 26/11/2026 | [#22](https://github.com/MarcosBristot/Serrano/pull/22) |
-| 21 | Revisão final da documentação (coleta de dados, marcas e roadmap alinhados ao plano de negócio) | 27/11/2026 | branch `docs/entrega-revisao-final` |
+| 19 | Documentação técnica, versões em PDF e Word e revisão final | 26 e 27/11/2026 | [#21](https://github.com/MarcosBristot/Serrano/pull/21), [#22](https://github.com/MarcosBristot/Serrano/pull/22), [#23](https://github.com/MarcosBristot/Serrano/pull/23) |
 
-Fora do código:
+**Validação em campo:** 2 fazendas piloto da região de Passo Fundo, com máquinas de marcas
+diferentes (John Deere e Massey Ferguson) processadas a partir dos arquivos reais dos monitores e
+exibidas com os mesmos indicadores.
 
-- **Validação em campo** com 2 fazendas piloto da região de Passo Fundo, com máquinas de marcas
-  diferentes (John Deere e Massey Ferguson) no mesmo painel, a partir dos arquivos reais dos
-  monitores.
-- **Material de negócio:** plano de negócio, One Page Business Plan, pitch de 5 minutos com roteiro,
-  relatório de uso das fazendas piloto e materiais de redes sociais.
+## Próximas entregas
 
-## A fazer (próximas entregas)
-
-| Prioridade | Item | Por quê |
+| Prioridade | Item | Justificativa |
 |---|---|---|
-| Alta | **Planos novos (Essencial, Profissional, Completo, Grupo)** no banco, no painel e no site, com limite de máquinas e de usuários por plano | Nova política comercial e pilotos pagos no 1º trimestre de 2027 ([roadmap](roadmap.md#planos-comerciais)) |
-| Alta | **Primeiro conector com a nuvem de uma fabricante** (OAuth do produtor, sincronização agendada, mesma fila de jobs) | Primeiro passo para a meta de zero trabalho manual; hoje o produtor envia o arquivo |
-| Alta | Limite de descompactação do zip (hoje 4 GB) alinhado com o limite de envio (10 GB) | Pendrive muito grande pode ser recusado ao abrir |
-| Alta | E-mail transacional (redefinição de senha, alertas) | Hoje só configurável por SMTP; produção sem provedor |
-| Alta | Servidor dedicado ou nuvem | Produção não pode depender de notebook pessoal |
-| Média | Política de retenção do arquivo bruto | Controlar crescimento do armazenamento |
-| Média | Conta de demonstração com dados de exemplo | Avaliadores e prospects verem o painel cheio |
-| Média | Dados da empresa no site (CNPJ, endereço) | Formalização |
-| Média | Autenticação em dois fatores para donos de conta | Segurança |
-| Média | Upload retomável | Conexão rural fraca interrompe envios grandes |
-| Média | Leitores Case IH / New Holland | Ampliar as marcas atendidas (3º trimestre de 2027) |
+| Alta | Planos comerciais (Essencial, Profissional, Completo e Grupo) no banco, no painel e no site, com limite de máquinas e de usuários por plano | Início da cobrança dos pilotos no 1º trimestre de 2027 |
+| Alta | Primeiro conector com a plataforma online de uma fabricante (OAuth do produtor, sincronização agendada, mesma fila de processamento) | Primeira etapa para eliminar o envio manual de arquivos |
+| Alta | Limite de descompactação do zip (hoje 4 GB) alinhado ao limite de envio (10 GB) | Evitar recusa de arquivos muito grandes na abertura |
+| Alta | E-mail transacional (redefinição de senha e alertas) | Hoje configurável apenas por SMTP, sem provedor em produção |
+| Alta | Servidor dedicado ou nuvem para a produção | Maior disponibilidade com a entrada de clientes pagantes |
+| Média | Política de retenção do arquivo bruto | Controle do crescimento do armazenamento |
+| Média | Conta de demonstração com dados de exemplo | Apresentação do painel a novos clientes |
+| Média | Dados da empresa no site (CNPJ e endereço) | Formalização |
+| Média | Autenticação em dois fatores para administradores das contas | Segurança |
+| Média | Upload retomável | Conexões rurais instáveis interrompem envios grandes |
+| Média | Leitores Case IH e New Holland | Ampliação das marcas atendidas (3º trimestre de 2027) |
 
 ## Em pesquisa
 
-- Leitura de Case IH / New Holland (AFS, Intelliview), Climate FieldView, telemetria Stara e Jacto.
+- Leitura de Case IH e New Holland (AFS, Intelliview), Climate FieldView e telemetria Stara e Jacto.
 - APIs das plataformas online das fabricantes (autorização, limites de uso e formato dos dados de
-  trabalho) para definir a ordem dos conectores, priorizando as marcas mais presentes nas fazendas
-  clientes.
-- Modelos de aprendizado de máquina para previsão de consumo e anomalias (ver [inteligência](inteligencia.md)).
+  trabalho), para definir a ordem dos conectores.
+- Modelos de aprendizado de máquina para previsão de consumo e detecção de anomalias (ver
+  [inteligência](inteligencia.md)).

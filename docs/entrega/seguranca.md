@@ -35,10 +35,10 @@ Definido em `domain/tenancy.py` e aplicado por dependência em cada rota (`exigi
 
 | Permissão | Dono | Gestor | Leitor |
 |---|:-:|:-:|:-:|
-| Ler painéis, máquinas, talhões, alertas | ✅ | ✅ | ✅ |
-| Exportar (CSV/XLSX) | ✅ | ✅ | ✅ |
-| Operar: enviar arquivos, cadastro, ciclo de alertas, limiares, preço do diesel | ✅ | ✅ | ❌ |
-| Administrar: equipe, chaves de API, plano | ✅ | ❌ | ❌ |
+| Ler painéis, máquinas, talhões, alertas | Sim | Sim | Sim |
+| Exportar (CSV/XLSX) | Sim | Sim | Sim |
+| Operar: enviar arquivos, cadastro, ciclo de alertas, limiares, preço do diesel | Sim | Sim | Não |
+| Administrar: equipe, chaves de API, plano | Sim | Não | Não |
 
 ## Isolamento entre clientes (multiempresa)
 
@@ -84,20 +84,21 @@ tentativas.
 - `interno.aceites`: aceite dos Termos e da Política de Privacidade com a versão aceita.
 - Direitos do titular na API (`/api/v1/eu/dados` e `/api/v1/eu/exclusao`): **exportar** os próprios dados e **pedir
   exclusão** da conta (com prazo e cancelamento).
-- Política de privacidade e termos publicados no site; análise de riscos jurídicos em
-  [`docs/juridico-riscos.md`](../juridico-riscos.md).
+- Política de privacidade e termos de uso publicados no site.
 
 ## Segredos e operação
 
-- Segredos (`SUPABASE_*`, senhas do banco, SMTP, token do túnel) só em `.env`/`.env.casa`, fora do Git.
+- Segredos (`SUPABASE_*`, senhas do banco, SMTP, token do túnel) ficam apenas em arquivos de ambiente fora do Git.
 - Rotação de chave documentada em [`docs/seguranca-rotacao-de-chave.md`](../seguranca-rotacao-de-chave.md).
 - CI com **auditoria de dependências** a cada push.
 - Backup diário do banco e dos arquivos, com retenção de 7 dias ([infraestrutura](infraestrutura.md)).
 
-## Pontos de atenção (próximos passos)
+## Melhorias planejadas
 
-- O servidor de produção ainda é um notebook da equipe: precisa de criptografia de disco e senha
-  forte, e migrar para uma máquina dedicada ou nuvem ([roadmap](roadmap.md)).
-- Ativar a autenticação em dois fatores (MFA) no Supabase Auth para contas de dono.
-- Política de retenção do arquivo bruto (hoje guardado indefinidamente).
-- Teste de intrusão externo antes de escalar para cooperativas.
+| Item | Prazo | Descrição |
+|---|---|---|
+| Infraestrutura de produção | 1º trimestre de 2027 | Migração do servidor do piloto para servidor dedicado ou nuvem, com disco criptografado ([roadmap](roadmap.md)). |
+| Autenticação em dois fatores | 1º trimestre de 2027 | MFA no Supabase Auth para administradores das contas. |
+| Retenção de dados | 1º trimestre de 2027 | Política de retenção do arquivo bruto, hoje armazenado sem prazo de expiração. |
+| Teste de intrusão | Antes da entrada de cooperativas | Avaliação externa de segurança. |
+| Conectores com fabricantes | 2º trimestre de 2027 | Tokens OAuth dos produtores armazenados cifrados, com escopo mínimo de leitura e revogação pelo próprio produtor. |

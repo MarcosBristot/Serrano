@@ -6,10 +6,10 @@
 |---|---|---|
 | Desenvolvimento | `docker compose up` na máquina do desenvolvedor ([`docker-compose.yml`](../../docker-compose.yml)) | PostGIS, migrations, API e worker locais; Swagger em `http://localhost:8000/docs`. |
 | Teste (CI) | GitHub Actions com PostGIS em contêiner | Banco novo a cada execução, todas as migrations aplicadas. |
-| Produção (piloto) | Servidor da equipe com Docker Compose ([`docker-compose.casa.yml`](../../docker-compose.casa.yml)) + Cloudflare + Supabase Auth | Clientes piloto e demonstração. |
+| Produção (piloto) | Servidor próprio com Docker Compose ([`docker-compose.casa.yml`](../../docker-compose.casa.yml)) + Cloudflare + Supabase Auth | Clientes piloto e demonstração. |
 | Produção (nuvem, planejada) | Supabase Pro (São Paulo) + API e worker em contêiner gerenciado (Fly.io/Railway) | Escala com clientes pagantes ([`docs/deploy.md`](../deploy.md)). |
 
-## Produção atual
+## Produção atual (piloto)
 
 ```mermaid
 flowchart TB
@@ -25,7 +25,7 @@ flowchart TB
     subgraph Supabase
         A["Auth<br/>(login e JWT)"]
     end
-    subgraph Servidor["Servidor (Docker Compose, projeto serrano-casa)"]
+    subgraph Servidor["Servidor de produção (Docker Compose)"]
         TU["tunel<br/>cloudflared (HTTP/2)"]
         API["api<br/>FastAPI (uvicorn)"]
         WK["worker x2"]
@@ -57,8 +57,7 @@ flowchart TB
 | Site e painel | Cloudflare Workers (`www` e `app`) | Build automático a cada push na `main` (Workers Builds). |
 | Autenticação | Supabase Auth (nuvem) | Cadastro, login e chaves JWKS. |
 
-O passo a passo completo está em [`docs/producao-em-casa.md`](../producao-em-casa.md) e a operação
-do dia a dia em [`docs/runbook.md`](../runbook.md).
+O procedimento de operação e resposta a incidentes está no [runbook](../runbook.md).
 
 ## Configuração (variáveis de ambiente)
 
@@ -67,7 +66,7 @@ inválida. Modelo em [`.env.example`](../../.env.example). Segredos ficam fora d
 
 | Grupo | Variáveis |
 |---|---|
-| Ambiente | `AMBIENTE` (dev, test, staging, prod), `HOSPEDAGEM` (nuvem, casa) |
+| Ambiente | `AMBIENTE` (dev, test, staging, prod), `HOSPEDAGEM` (nuvem ou servidor próprio) |
 | Banco | `DATABASE_URL`, `CAMPERO_BACKEND_SENHA` |
 | Autenticação | `SUPABASE_URL` (JWKS), `SUPABASE_SECRET_KEY` |
 | Armazenamento | `STORAGE_BACKEND` (local, supabase), `STORAGE_DIR` |
@@ -88,9 +87,9 @@ inválida. Modelo em [`.env.example`](../../.env.example). Segredos ficam fora d
 Fluxo de uma mudança:
 
 1. Branch e pull request; o CI precisa passar.
-2. Merge na `main`: site e painel publicam sozinhos na Cloudflare.
-3. Backend no servidor: `docker compose -p serrano-casa -f docker-compose.casa.yml --env-file .env.casa up -d --build`.
-   O serviço `migrate` aplica migrations novas antes de API e worker subirem.
+2. Merge na `main`: site e painel são publicados automaticamente na Cloudflare.
+3. Backend no servidor: atualização das imagens com Docker Compose. O serviço `migrate` aplica as
+   migrations novas antes de API e worker subirem.
 4. Conferência: `GET /health`, rota nova no `/openapi.json` e o painel publicado.
 
 ## Observabilidade e operação
@@ -101,12 +100,12 @@ Fluxo de uma mudança:
 - **Fila:** rotas de admin para ver jobs e reenfileirar mortos; reaper devolve jobs de worker que morreu.
 - **Runbook** com procedimentos de incidente: [`docs/runbook.md`](../runbook.md).
 
-## Limitações conhecidas e plano
+## Evolução da infraestrutura
 
-| Limitação | Impacto | Plano |
+| Item | Situação atual | Próximo passo |
 |---|---|---|
-| Servidor é um notebook da equipe | Se desligar ou entrar numa rede que bloqueia a porta 7844 do túnel, a API sai do ar | Máquina dedicada e, com clientes pagantes, nuvem (Supabase Pro + Fly.io/Railway em São Paulo). |
-| Disco local | Pendrives de 1 GB ou mais ocupam espaço rápido | Política de retenção do arquivo bruto e storage em nuvem. |
-| E-mail transacional | SMTP ainda não configurado em produção | Provedor transacional (ex.: Resend) para redefinição de senha e alertas. |
+| Hospedagem da API | Servidor próprio do piloto, exposto pelo Cloudflare Tunnel | Servidor dedicado e, com clientes pagantes, nuvem em São Paulo (Supabase Pro e contêiner gerenciado em Fly.io ou Railway), já preparada no `deploy.yml`. |
+| Armazenamento | Volume local com backup diário | Armazenamento em nuvem com política de retenção do arquivo bruto. |
+| E-mail transacional | SMTP configurável | Provedor transacional para redefinição de senha e alertas. |
 
 Custos estimados da nuvem em [`docs/deploy.md`](../deploy.md).

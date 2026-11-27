@@ -12,8 +12,8 @@ desatualizada).
 | Cópia da especificação no repositório | [`docs/entrega/openapi.json`](openapi.json) |
 | Swagger da cópia do repositório (sempre disponível) | https://petstore.swagger.io/?url=https://raw.githubusercontent.com/MarcosBristot/Serrano/main/docs/entrega/openapi.json |
 
-> A API de produção roda no servidor da equipe. Se os links de produção estiverem fora do ar, use a
-> cópia do repositório, que tem a mesma especificação.
+A cópia da especificação no repositório é idêntica à de produção e pode ser consultada a qualquer
+momento.
 
 ## Convenções
 
@@ -38,7 +38,7 @@ GET /health
 {"status": "ok", "versao": "1.0.0a1"}
 ```
 
-### Enviar um pendrive grande (upload em partes)
+### Enviar um arquivo grande do monitor (upload em partes)
 
 A Cloudflare limita cada requisição a 100 MB, então arquivos grandes vão em partes de até 32 MB.
 
@@ -268,7 +268,7 @@ Sem token, qualquer rota protegida responde assim (resposta real da produção):
 | `GET` | `/api/v1/batches/{lote_id}` | Status Lote |
 | `GET` | `/api/v1/jobs/{job_id}` | Situacao Job |
 | `POST` | `/api/v1/jobs/{job_id}/cancelar` | Cancelar Job |
-| `POST` | `/api/v1/telemetry/upload` | Envia UM arquivo (.jdl ou .zip do pendrive); o processamento é assíncrono |
+| `POST` | `/api/v1/telemetry/upload` | Envia um arquivo (.jdl ou .zip do monitor); o processamento é assíncrono |
 | `POST` | `/api/v1/telemetry/upload/partes` | Inicia um envio em partes (arquivos grandes) |
 | `POST` | `/api/v1/telemetry/upload/partes/{upload_id}/concluir` | Junta as partes e processa como um upload comum |
 | `PUT` | `/api/v1/telemetry/upload/partes/{upload_id}/{indice}` | Envia a parte `indice` (0, 1, 2…) em ordem; reenviar a última é aceito |
