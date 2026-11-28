@@ -121,3 +121,28 @@ def test_hs256_recusado_quando_so_ha_jwks() -> None:
     )
     with pytest.raises(NaoAutenticado):
         verif.verificar(emitir_token(uuid.uuid4()))
+
+
+def test_token_do_login_local_passa_no_verificador() -> None:
+    from sistemacampero.interfaces.cli import gerar_token_local
+
+    uid = uuid.uuid4()
+    token = gerar_token_local(
+        usuario_id=str(uid), email="dono@example.com", segredo=SEGREDO, issuer=ISSUER, horas=1
+    )
+    assert _hs256().verificar(token) == (uid, "dono@example.com")
+
+
+def test_token_do_login_local_expira() -> None:
+    from sistemacampero.interfaces.cli import gerar_token_local
+
+    token = gerar_token_local(
+        usuario_id=str(uuid.uuid4()),
+        email="x@example.com",
+        segredo=SEGREDO,
+        issuer=ISSUER,
+        horas=-1,
+    )
+    with pytest.raises(NaoAutenticado) as exc:
+        _hs256().verificar(token)
+    assert exc.value.codigo == "TOKEN_EXPIRADO"

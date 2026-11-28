@@ -1,4 +1,5 @@
 /** Cliente da API do Campero: token do Supabase, organização ativa e erros problem+json. */
+import { tokenLocal } from "./loginLocal";
 import { API_URL, supabase } from "./supabase";
 
 export class ErroApi extends Error {
@@ -19,10 +20,15 @@ export const orgAtiva = {
 };
 
 export async function cabecalhos(): Promise<Record<string, string>> {
-  const { data } = await supabase.auth.getSession();
   // API exposta pelo ngrok (plano grátis): sem este cabeçalho ele devolve a página de aviso em vez do JSON.
   const h: Record<string, string> = { "ngrok-skip-browser-warning": "1" };
-  if (data.session) h.Authorization = `Bearer ${data.session.access_token}`;
+  const local = tokenLocal(); // login offline tem prioridade e não toca no Supabase
+  if (local) {
+    h.Authorization = `Bearer ${local.token}`;
+  } else {
+    const { data } = await supabase.auth.getSession();
+    if (data.session) h.Authorization = `Bearer ${data.session.access_token}`;
+  }
   const org = orgAtiva.get();
   if (org) h["X-Organizacao-Id"] = org;
   return h;

@@ -131,7 +131,8 @@ def construir(settings: Settings, storage: Armazenamento | None = None) -> Conta
         if settings.jwks_url
         else None
     )
-    segredo = settings.supabase_jwt_secret
+    # HS256: o segredo legado do Supabase ou, sem ele, o do login offline.
+    segredo = settings.supabase_jwt_secret or settings.login_local_segredo
     verificador = VerificadorJwtSupabase(
         audience=settings.jwt_audience,
         issuer=settings.jwt_issuer,

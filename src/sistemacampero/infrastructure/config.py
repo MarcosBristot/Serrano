@@ -34,6 +34,9 @@ class Settings(BaseSettings):
     # SUPABASE_JWT_SECRET só para projetos com a chave HS256 legada.
     supabase_url: AnyHttpUrl | None = None
     supabase_jwt_secret: SecretStr | None = None
+    # Login offline (apresentação sem internet): ``sistemacampero login-local`` assina um token
+    # HS256 com este segredo e a API o aceita como se viesse do Supabase. Vazio = desligado.
+    login_local_segredo: SecretStr | None = None
     jwt_audience: str = "authenticated"
     jwks_cache_s: int = Field(default=600, ge=30)
 

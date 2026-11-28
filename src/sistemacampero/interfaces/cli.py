@@ -1,4 +1,4 @@
-"""CLI: ``sistemacampero db migrar``, ``api``, ``worker`` e ``assinatura``."""
+"""CLI: ``sistemacampero db migrar``, ``api``, ``worker``, ``assinatura`` e ``login-local``."""
 
 from __future__ import annotations
 
@@ -104,6 +104,61 @@ def _assinatura(args: argparse.Namespace) -> int:
     return 0
 
 
+def gerar_token_local(
+    *, usuario_id: str, email: str, segredo: str, issuer: str | None, horas: float
+) -> str:
+    """Token no mesmo formato do Supabase Auth, assinado com o segredo do login offline."""
+    import time
+
+    import jwt
+
+    agora = int(time.time())
+    claims: dict[str, object] = {
+        "sub": usuario_id,
+        "email": email,
+        "aud": "authenticated",
+        "role": "authenticated",
+        "iat": agora,
+        "exp": agora + int(horas * 3600),
+    }
+    if issuer:
+        claims["iss"] = issuer
+    return jwt.encode(claims, segredo, algorithm="HS256")
+
+
+def _login_local(args: argparse.Namespace) -> int:
+    """Entra no painel sem internet: gera o link com um token assinado localmente."""
+    import psycopg
+
+    from sistemacampero.infrastructure.config import Settings
+
+    cfg = Settings()
+    if cfg.login_local_segredo is None:
+        sys.exit("Defina LOGIN_LOCAL_SEGREDO (32 caracteres ou mais) no .env.casa.")
+    segredo = cfg.login_local_segredo.get_secret_value()
+    if len(segredo) < 32:
+        sys.exit("LOGIN_LOCAL_SEGREDO precisa ter 32 caracteres ou mais.")
+    # auth.users não é legível pelo papel da aplicação: use --database-url com o dono do banco.
+    with psycopg.connect(_dsn(args)) as conn:
+        linha = conn.execute(
+            "select id::text, email::text from auth.users where lower(email) = lower(%s) limit 1",
+            (args.email,),
+        ).fetchone()
+    if linha is None:
+        sys.exit(
+            f"Nenhuma conta com o e-mail {args.email} neste banco (entre online uma vez antes)."
+        )
+    token = gerar_token_local(
+        usuario_id=linha[0],
+        email=linha[1],
+        segredo=segredo,
+        issuer=cfg.jwt_issuer,
+        horas=args.horas,
+    )
+    print(f"{args.painel.rstrip('/')}/#login-local={token}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     configurar_logs(os.environ.get("LOG_LEVEL", "INFO"), json_=False)
     parser = argparse.ArgumentParser(prog="sistemacampero")
@@ -148,6 +203,13 @@ def main(argv: list[str] | None = None) -> int:
     suspender.add_argument("--database-url")
     for p in (pedidos, ativar, suspender):
         p.set_defaults(func=_assinatura)
+
+    login = sub.add_parser("login-local", help="link de acesso ao painel sem internet")
+    login.add_argument("--email", required=True, help="e-mail de uma conta que já existe no banco")
+    login.add_argument("--horas", type=float, default=12, help="validade do acesso (padrão: 12 h)")
+    login.add_argument("--painel", default="http://localhost:5173", help="endereço do painel local")
+    login.add_argument("--database-url", help="conexão com o dono do banco (lê auth.users)")
+    login.set_defaults(func=_login_local)
 
     args = parser.parse_args(argv)
     resultado: int = args.func(args)

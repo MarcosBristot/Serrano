@@ -5,6 +5,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 
 import { api, orgAtiva } from "../lib/api";
 import { isoDia } from "../lib/formato";
+import { capturarDoEndereco, sairLocal, tokenLocal } from "../lib/loginLocal";
 import { supabase } from "../lib/supabase";
 import type { Me, Papel } from "../lib/tipos";
 
@@ -26,12 +27,29 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
   const qc = useQueryClient();
 
   useEffect(() => {
+    // Link de login offline colado com o painel já aberto: recarrega para entrar com ele.
+    const aoMudarEndereco = () => {
+      if (window.location.hash.includes("login-local=")) window.location.reload();
+    };
+    window.addEventListener("hashchange", aoMudarEndereco);
+
+    // Login offline: o token local substitui a sessão do Supabase (não precisa de internet).
+    capturarDoEndereco();
+    const local = tokenLocal();
+    if (local) {
+      setSessao({ access_token: local.token, user: { id: local.sub, email: local.email } } as unknown as Session);
+      setPronto(true);
+      return () => window.removeEventListener("hashchange", aoMudarEndereco);
+    }
     supabase.auth.getSession().then(({ data }) => {
       setSessao(data.session);
       setPronto(true);
     });
     const { data } = supabase.auth.onAuthStateChange((_e, s) => setSessao(s));
-    return () => data.subscription.unsubscribe();
+    return () => {
+      window.removeEventListener("hashchange", aoMudarEndereco);
+      data.subscription.unsubscribe();
+    };
   }, []);
 
   const me = useQuery({
@@ -66,7 +84,12 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
     sair: async () => {
       orgAtiva.set(null);
       setAtiva(null);
-      await supabase.auth.signOut();
+      if (tokenLocal()) {
+        sairLocal();
+        setSessao(null);
+      } else {
+        await supabase.auth.signOut();
+      }
       qc.clear();
     },
   };
