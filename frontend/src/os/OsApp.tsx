@@ -1,0 +1,34 @@
+import { lazy } from "react";
+import { Navigate, Route, Routes } from "react-router-dom";
+
+import { Carregando } from "../componentes/ui";
+import { ErroApi } from "../lib/api";
+import { Entrar, SemAcesso } from "./Entrar";
+import { LayoutOs } from "./LayoutOs";
+import { MODULOS } from "./modulos";
+import EmBreve from "./paginas/EmBreve";
+import Inicio from "./paginas/Inicio";
+import { useSessaoOs } from "./sessao";
+
+const Configuracoes = lazy(() => import("./paginas/Configuracoes"));
+
+export default function OsApp() {
+  const { sessao, carregando, eu, erro, pode } = useSessaoOs();
+
+  if (carregando) return <div className="grid min-h-screen place-items-center"><Carregando /></div>;
+  if (!sessao) return <Entrar />;
+  if (!eu) return <SemAcesso codigo={erro instanceof ErroApi ? erro.code : undefined} />;
+
+  return (
+    <Routes>
+      <Route element={<LayoutOs />}>
+        <Route index element={<Inicio />} />
+        {pode("configuracoes") && <Route path="configuracoes/*" element={<Configuracoes />} />}
+        {MODULOS.filter((m) => !m.pronto && pode(m.modulo)).map((m) => (
+          <Route key={m.modulo} path={m.para.slice(1)} element={<EmBreve info={m} />} />
+        ))}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
+  );
+}

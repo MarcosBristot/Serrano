@@ -60,9 +60,13 @@ _MUTACOES = {"POST", "PUT", "PATCH", "DELETE"}
 def evento_auditoria(scope: Scope, status: int, rid: str) -> dict[str, Any] | None:
     """Toda mutação bem-sucedida de uma organização vira linha de auditoria (sem PII)."""
     estado = scope.get("state") or {}
-    if scope["method"] not in _MUTACOES or status >= 400 or not estado.get("organizacao_id"):
+    if scope["method"] not in _MUTACOES or status >= 400:
+        return None
+    if not estado.get("organizacao_id") and not estado.get("auditar_os"):
         return None
     partes = [p for p in str(scope["path"]).split("/") if p][2:]  # tira "api/v1"
+    if partes[:1] == ["os"]:  # Serrano OS: "os.colaboradores", "os.tarefas"...
+        partes = [f"os.{partes[1]}" if len(partes) > 1 else "os", *partes[2:]]
     recurso_id = next((p for p in partes if _UUID.fullmatch(p)), None)
     cliente = scope.get("client")
     ip = None
@@ -72,7 +76,7 @@ def evento_auditoria(scope: Scope, status: int, rid: str) -> dict[str, Any] | No
         except ValueError:
             ip = None
     return {
-        "organizacao_id": estado["organizacao_id"],
+        "organizacao_id": estado.get("organizacao_id"),
         "ator_id": estado.get("ator_id"),
         "ator_tipo": estado.get("ator_tipo", "usuario"),
         "acao": f"{scope['method']} {_rota_template(scope)}",

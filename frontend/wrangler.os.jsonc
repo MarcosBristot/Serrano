@@ -1,0 +1,10 @@
+// Serrano OS (gestão interna): publica o build do vite.os.config.ts (dist-os) em os.sistemaserrano.com.br.
+// npm run build:os && npx wrangler deploy --config wrangler.os.jsonc
+{
+  "name": "os",
+  "compatibility_date": "2025-10-01",
+  "assets": {
+    "directory": "./dist-os",
+    "not_found_handling": "single-page-application"
+  }
+}

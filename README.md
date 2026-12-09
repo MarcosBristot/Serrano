@@ -112,6 +112,18 @@ Erros seguem RFC 9457 (`application/problem+json`) com `code` estável, por exem
 `FORMATO_NAO_SUPORTADO`, `ARQUIVO_GRANDE_DEMAIS` (413), `PAPEL_SEM_PERMISSAO`,
 `GEOMETRIA_INVALIDA`, `PLANO_LIMITE_MAQUINAS` (409), `REFERENCIA_INEXISTENTE`.
 
+## Serrano OS (gestão interna)
+
+Sistema interno da equipe (comercial, clientes, projetos, assinaturas, financeiro), no mesmo backend e
+banco, separado do produto pelo schema `gestao`, pelas rotas `/api/v1/os/*` e por permissão por módulo.
+Decisão e plano por fases: [`docs/adr/0008-serrano-os.md`](docs/adr/0008-serrano-os.md).
+
+```bash
+uv run sistemacampero os colaborador --email voce@empresa.com --nome "Seu nome" --papel admin
+uv run sistemacampero os equipe
+cd frontend && npm run dev:os        # http://localhost:5174 (build: npm run build:os -> dist-os/)
+```
+
 ## Segurança
 
 - **Rotacione a chave `service_role`** exposta no histórico (commit `49fc79b`):
