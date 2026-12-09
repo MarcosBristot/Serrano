@@ -33,6 +33,7 @@ from sistemacampero.interfaces.api.routers import (
     exportacao,
     gestao,
     gestao_crm,
+    gestao_tarefas,
     ingestao,
     jornadas,
     kpis,
@@ -139,4 +140,5 @@ def create_app(
     app.include_router(plataforma.router, prefix=PREFIXO)
     app.include_router(gestao.router, prefix=PREFIXO)  # Serrano OS
     app.include_router(gestao_crm.router, prefix=PREFIXO)
+    app.include_router(gestao_tarefas.router, prefix=PREFIXO)
     return app

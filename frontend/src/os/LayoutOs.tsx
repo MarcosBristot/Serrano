@@ -4,6 +4,7 @@ import { NavLink, Outlet } from "react-router-dom";
 
 import { Marca } from "../componentes/Marca";
 import { Carregando } from "../componentes/ui";
+import { Avisos } from "./Avisos";
 import { MODULOS } from "./modulos";
 import { useSessaoOs } from "./sessao";
 import { ROTULO_PAPEL } from "./tipos";
@@ -13,9 +14,12 @@ function Navegacao({ aoNavegar }: { aoNavegar?: () => void }) {
   const visiveis = MODULOS.filter((m) => pode(m.modulo));
   return (
     <div className="flex h-full flex-col">
-      <div className="px-5 pb-6 pt-6">
-        <Marca tamanho={24} className="text-broto-400" />
-        <div className="mt-1.5 text-[11px] font-medium uppercase tracking-[0.18em] text-folha-900/50">Serrano OS</div>
+      <div className="flex items-start justify-between px-5 pb-6 pt-6">
+        <div>
+          <Marca tamanho={24} className="text-broto-400" />
+          <div className="mt-1.5 text-[11px] font-medium uppercase tracking-[0.18em] text-folha-900/50">Serrano OS</div>
+        </div>
+        <div className="hidden lg:block"><Avisos /></div>
       </div>
       <nav className="flex-1 space-y-1 overflow-y-auto px-3" aria-label="Menu principal">
         {visiveis.map(({ para, rotulo, icone: Icone, pronto }) => (
@@ -73,6 +77,7 @@ export function LayoutOs() {
         <button onClick={() => setAberto(true)} className="rounded-lg p-2 text-folha-950" aria-label="Abrir menu"><Menu /></button>
         <Marca tamanho={18} className="text-broto-400" />
         <span className="text-xs font-semibold uppercase tracking-[0.18em] text-folha-900/50">OS</span>
+        <div className="ml-auto"><Avisos alinhar="direita" /></div>
       </header>
       <main className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
         <Suspense fallback={<Carregando />}>

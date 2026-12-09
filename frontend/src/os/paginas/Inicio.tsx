@@ -1,12 +1,13 @@
 /** Início do OS. Os indicadores entram junto com cada módulo (fases 1 a 5). */
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, ArrowRight, Briefcase, Trophy, UserPlus, Users } from "lucide-react";
+import { AlertTriangle, ArrowRight, Briefcase, CalendarClock, CheckSquare, Send, Trophy, UserPlus, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { Cabecalho, Kpi, Selo } from "../../componentes/ui";
 import { api } from "../../lib/api";
 import { MODULOS } from "../modulos";
 import { useSessaoOs } from "../sessao";
+import type { ResumoTarefas } from "../tarefas";
 import { ROTULO_NIVEL } from "../tipos";
 
 function saudacao(agora = new Date()) {
@@ -17,6 +18,45 @@ function saudacao(agora = new Date()) {
 interface Resumo {
   leads?: number; em_negociacao?: number; clientes?: number; oportunidades_abertas?: number;
   ganhas_no_mes?: number; sem_responsavel?: number; atrasadas?: number;
+}
+
+function MinhasTarefas() {
+  const resumo = useQuery({ queryKey: ["os", "tarefas-resumo"], queryFn: () => api<ResumoTarefas>("/os/tarefas-resumo") });
+  const r = resumo.data;
+  if (!r) return null;
+  return (
+    <div className="mb-6 space-y-3">
+      <div className="flex items-baseline justify-between">
+        <h2 className="text-sm font-bold uppercase tracking-wide text-folha-900/60">Tarefas</h2>
+        <Link to="/tarefas" className="flex items-center gap-1 text-sm font-semibold text-broto-300 hover:underline">Ver todas <ArrowRight size={14} /></Link>
+      </div>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Kpi rotulo="Comigo" valor={String(r.minhas_abertas)} icone={CheckSquare} />
+        <Kpi rotulo="Vencem hoje" valor={String(r.minhas_hoje)} icone={CalendarClock} tom="trigo" />
+        <Kpi rotulo="Minhas atrasadas" valor={String(r.minhas_atrasadas)} icone={AlertTriangle} tom={r.minhas_atrasadas ? "rosa" : "folha"} />
+        <Kpi rotulo="Pedi ao time" valor={String(r.delegadas_abertas)} detalhe="ainda abertas" icone={Send} tom="ceu" />
+      </div>
+      {r.por_pessoa && r.por_pessoa.length > 1 && (
+        <div className="cartao overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="text-left text-xs uppercase tracking-wide text-folha-900/50">
+              <tr><th className="px-4 py-2">Time</th><th className="px-4 py-2 text-right">Abertas</th><th className="px-4 py-2 text-right">Atrasadas</th><th className="px-4 py-2 text-right">Feitas (7 dias)</th></tr>
+            </thead>
+            <tbody className="divide-y divide-white/5">
+              {r.por_pessoa.map((p) => (
+                <tr key={p.id}>
+                  <td className="px-4 py-2 font-semibold">{p.nome}</td>
+                  <td className="px-4 py-2 text-right">{p.abertas}</td>
+                  <td className={`px-4 py-2 text-right ${p.atrasadas ? "font-bold text-rose-300" : "text-folha-900/50"}`}>{p.atrasadas}</td>
+                  <td className="px-4 py-2 text-right text-broto-300">{p.feitas_7d}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
 }
 
 function Indicadores() {
@@ -54,6 +94,7 @@ export default function Inicio() {
         titulo={`${saudacao()}, ${primeiroNome}`}
         sub="A operação da Serrano num lugar só: comercial, clientes, implantação, assinaturas e financeiro."
       />
+      <MinhasTarefas />
       <Indicadores />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {meus.map(({ modulo, rotulo, descricao, icone: Icone, para, pronto, fase }) => {
