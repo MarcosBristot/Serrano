@@ -9,7 +9,7 @@ const escala = (nome, tons) =>
 const TONS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
 
 export default {
-  content: ["./index.html", "./src/**/*.{ts,tsx}"],
+  content: ["./index.html", "./os.html", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       fontFamily: {

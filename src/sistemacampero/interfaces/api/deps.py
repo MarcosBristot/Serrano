@@ -9,6 +9,7 @@ from fastapi import Depends, Header, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from sistemacampero.domain.errors import Invalido, NaoAutenticado
+from sistemacampero.domain.gestao.acesso import Colaborador, Modulo, Nivel
 from sistemacampero.domain.tenancy import ContextoOrganizacao, Permissao, Principal
 from sistemacampero.infrastructure.container import Container
 
@@ -86,5 +87,29 @@ def exigir(permissao: Permissao):  # type: ignore[no-untyped-def]
     def _dep(ctx: OrganizacaoDep) -> ContextoOrganizacao:
         ctx.exigir(permissao)
         return ctx
+
+    return _dep
+
+
+# ------------------------------------------------------------------ Serrano OS
+def colaborador(request: Request, c: ContainerDep, quem: PrincipalDep) -> Colaborador:
+    """Colaborador da Serrano logado. Sem organização: as ações do OS são internas."""
+    assert c.colaboradores is not None
+    col = c.colaboradores.entrar(quem)
+    request.state.ator_id = quem.usuario_id
+    request.state.ator_tipo = "usuario"
+    request.state.auditar_os = True  # o middleware grava as mutações em interno.auditoria
+    return col
+
+
+ColaboradorDep = Annotated[Colaborador, Depends(colaborador)]
+
+
+def exigir_os(modulo: Modulo, nivel: Nivel = Nivel.LER):  # type: ignore[no-untyped-def]
+    """Uso: ``col: Annotated[Colaborador, Depends(exigir_os(Modulo.FINANCEIRO, Nivel.EDITAR))]``."""
+
+    def _dep(col: ColaboradorDep) -> Colaborador:
+        col.exigir(modulo, nivel)
+        return col
 
     return _dep

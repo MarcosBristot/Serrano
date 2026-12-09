@@ -1,4 +1,4 @@
-"""CLI: ``sistemacampero db migrar``, ``api``, ``worker`` e ``assinatura``."""
+"""CLI: ``sistemacampero db migrar``, ``api``, ``worker``, ``assinatura`` e ``os``."""
 
 from __future__ import annotations
 
@@ -104,6 +104,42 @@ def _assinatura(args: argparse.Namespace) -> int:
     return 0
 
 
+def _os(args: argparse.Namespace) -> int:
+    """Serrano OS: cadastro inicial da equipe (o primeiro admin não tem quem o cadastre)."""
+    import psycopg
+    from psycopg.rows import dict_row
+    from psycopg.types.json import Jsonb
+
+    from sistemacampero.domain.gestao.acesso import validar_papeis
+
+    with psycopg.connect(_dsn(args), row_factory=dict_row) as conn:
+        if args.acao == "equipe":
+            linhas = conn.execute(
+                "select nome, email, papeis, ativo, usuario_id is not null as vinculado"
+                " from gestao.colaboradores order by ativo desc, nome"
+            ).fetchall()
+            for c in linhas:
+                situacao = "ativo" if c["ativo"] else "inativo"
+                login = "já entrou" if c["vinculado"] else "aguardando 1º acesso"
+                print(
+                    f"{c['nome']:<28} {c['email']:<36} {','.join(c['papeis']):<22}"
+                    f" {situacao}, {login}"
+                )
+            print(f"{len(linhas)} colaborador(es).")
+            return 0
+        papeis = [str(p) for p in validar_papeis(args.papel)]
+        email = args.email.strip().lower()
+        conn.execute(
+            "insert into gestao.colaboradores (email, nome, papeis, permissoes, usuario_id)"
+            " values (%s, %s, %s, %s, gestao.usuario_livre_por_email(%s))"
+            " on conflict (email) do update set nome = excluded.nome, papeis = excluded.papeis,"
+            " ativo = true",
+            (email, args.nome, papeis, Jsonb({}), email),
+        )
+        print(f"{args.nome} <{email}>: {', '.join(papeis)}. Entra no OS com o login do app.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     configurar_logs(os.environ.get("LOG_LEVEL", "INFO"), json_=False)
     parser = argparse.ArgumentParser(prog="sistemacampero")
@@ -148,6 +184,25 @@ def main(argv: list[str] | None = None) -> int:
     suspender.add_argument("--database-url")
     for p in (pedidos, ativar, suspender):
         p.set_defaults(func=_assinatura)
+
+    os_ = sub.add_parser("os", help="Serrano OS: equipe interna").add_subparsers(
+        dest="acao", required=True
+    )
+    equipe = os_.add_parser("equipe", help="lista os colaboradores")
+    equipe.add_argument("--database-url")
+    colab = os_.add_parser("colaborador", help="cadastra ou atualiza um colaborador")
+    colab.add_argument("--email", required=True)
+    colab.add_argument("--nome", required=True)
+    colab.add_argument(
+        "--papel",
+        action="append",
+        required=True,
+        choices=["admin", "comercial", "operacao", "financeiro"],
+        help="repita para somar papéis (ex.: --papel operacao --papel financeiro)",
+    )
+    colab.add_argument("--database-url")
+    for p in (equipe, colab):
+        p.set_defaults(func=_os)
 
     args = parser.parse_args(argv)
     resultado: int = args.func(args)

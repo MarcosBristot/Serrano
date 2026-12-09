@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:os": "vite --config vite.os.config.ts",
     "build": "tsc -b && vite build",
+    "build:os": "tsc -b && vite build --config vite.os.config.ts",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit"
   },

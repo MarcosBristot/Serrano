@@ -9,6 +9,7 @@ from sistemacampero.application.cadastro import ServicoCadastro
 from sistemacampero.application.equipe import ServicoEquipe
 from sistemacampero.application.exportacao import ServicoExportacao
 from sistemacampero.application.fechamento import ServicoFechamento
+from sistemacampero.application.gestao.colaboradores import ServicoColaboradores
 from sistemacampero.application.ingestao import ExecutorDeJobs, ServicoIngestao
 from sistemacampero.application.kpis import ServicoKpis
 from sistemacampero.application.manutencao import ServicoManutencao
@@ -31,6 +32,10 @@ from sistemacampero.infrastructure.persistence.db import Database
 from sistemacampero.infrastructure.persistence.equipe import PostgresRepositorioEquipe
 from sistemacampero.infrastructure.persistence.exportacao import PostgresExportacoes
 from sistemacampero.infrastructure.persistence.fechamento import PostgresFechamento
+from sistemacampero.infrastructure.persistence.gestao.colaboradores import (
+    PostgresColaboradores,
+    PostgresHistorico,
+)
 from sistemacampero.infrastructure.persistence.ingestao import (
     PostgresFilaDeJobs,
     PostgresRepositorioIngestao,
@@ -102,6 +107,9 @@ class Container:
     manutencao: ServicoManutencao | None = None
     resumo_semanal: ServicoResumoSemanal | None = None
     espelho_usuarios: EspelhoDeUsuarios | None = None
+    # Serrano OS (gestão interna)
+    repo_colaboradores: PostgresColaboradores | None = None
+    colaboradores: ServicoColaboradores | None = None
     plataforma: PostgresPlataforma | None = None
 
     def fechar(self) -> None:
@@ -179,6 +187,7 @@ def construir(settings: Settings, storage: Armazenamento | None = None) -> Conta
     executor.registrar(TipoJob.EXPORTAR, exportacao.executar)
     kpis = ServicoKpis(consultas, somas, regras.versao)
     manutencao = ServicoManutencao(PostgresManutencao(db))
+    repo_colaboradores = PostgresColaboradores(db)
     return Container(
         settings=settings,
         tenancy=ServicoTenancy(PostgresRepositorioOrganizacoes(db)),
@@ -217,4 +226,6 @@ def construir(settings: Settings, storage: Armazenamento | None = None) -> Conta
             str(settings.frontend_url) if settings.frontend_url else None,
         ),
         espelho_usuarios=EspelhoDeUsuarios(db) if settings.hospedagem == "casa" else None,
+        repo_colaboradores=repo_colaboradores,
+        colaboradores=ServicoColaboradores(repo_colaboradores, PostgresHistorico(db)),
     )
