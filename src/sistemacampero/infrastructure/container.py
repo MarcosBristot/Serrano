@@ -10,6 +10,7 @@ from sistemacampero.application.equipe import ServicoEquipe
 from sistemacampero.application.exportacao import ServicoExportacao
 from sistemacampero.application.fechamento import ServicoFechamento
 from sistemacampero.application.gestao.colaboradores import ServicoColaboradores
+from sistemacampero.application.gestao.crm import ServicoCrm
 from sistemacampero.application.ingestao import ExecutorDeJobs, ServicoIngestao
 from sistemacampero.application.kpis import ServicoKpis
 from sistemacampero.application.manutencao import ServicoManutencao
@@ -36,6 +37,7 @@ from sistemacampero.infrastructure.persistence.gestao.colaboradores import (
     PostgresColaboradores,
     PostgresHistorico,
 )
+from sistemacampero.infrastructure.persistence.gestao.crm import PostgresCrm
 from sistemacampero.infrastructure.persistence.ingestao import (
     PostgresFilaDeJobs,
     PostgresRepositorioIngestao,
@@ -110,6 +112,7 @@ class Container:
     # Serrano OS (gestão interna)
     repo_colaboradores: PostgresColaboradores | None = None
     colaboradores: ServicoColaboradores | None = None
+    crm: ServicoCrm | None = None
     plataforma: PostgresPlataforma | None = None
 
     def fechar(self) -> None:
@@ -188,6 +191,7 @@ def construir(settings: Settings, storage: Armazenamento | None = None) -> Conta
     kpis = ServicoKpis(consultas, somas, regras.versao)
     manutencao = ServicoManutencao(PostgresManutencao(db))
     repo_colaboradores = PostgresColaboradores(db)
+    historico_os = PostgresHistorico(db)
     return Container(
         settings=settings,
         tenancy=ServicoTenancy(PostgresRepositorioOrganizacoes(db)),
@@ -227,5 +231,6 @@ def construir(settings: Settings, storage: Armazenamento | None = None) -> Conta
         ),
         espelho_usuarios=EspelhoDeUsuarios(db) if settings.hospedagem == "casa" else None,
         repo_colaboradores=repo_colaboradores,
-        colaboradores=ServicoColaboradores(repo_colaboradores, PostgresHistorico(db)),
+        colaboradores=ServicoColaboradores(repo_colaboradores, historico_os),
+        crm=ServicoCrm(PostgresCrm(db), repo_colaboradores, historico_os),
     )

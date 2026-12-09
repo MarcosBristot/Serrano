@@ -11,6 +11,8 @@ import Inicio from "./paginas/Inicio";
 import { useSessaoOs } from "./sessao";
 
 const Configuracoes = lazy(() => import("./paginas/Configuracoes"));
+const Clientes = lazy(() => import("./paginas/Clientes"));
+const Comercial = lazy(() => import("./paginas/Comercial"));
 
 export default function OsApp() {
   const { sessao, carregando, eu, erro, pode } = useSessaoOs();
@@ -24,6 +26,8 @@ export default function OsApp() {
       <Route element={<LayoutOs />}>
         <Route index element={<Inicio />} />
         {pode("configuracoes") && <Route path="configuracoes/*" element={<Configuracoes />} />}
+        {pode("clientes") && <Route path="clientes/*" element={<Clientes />} />}
+        {pode("comercial") && <Route path="comercial" element={<Comercial />} />}
         {MODULOS.filter((m) => !m.pronto && pode(m.modulo)).map((m) => (
           <Route key={m.modulo} path={m.para.slice(1)} element={<EmBreve info={m} />} />
         ))}

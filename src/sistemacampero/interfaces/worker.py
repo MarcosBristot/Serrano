@@ -193,6 +193,8 @@ def main() -> int:
             ),
             *([_a_cada(3600, titular.executar_vencidas)] if titular else []),
             *([_a_cada(900, resumo.enviar_da_semana)] if (resumo := c.resumo_semanal) else []),
+            # Serrano OS: leads do site e pedidos de plano entram sozinhos no funil.
+            *([_a_cada(300, crm.importar_entradas)] if (crm := c.crm) else []),
         ],
     )
     parar = threading.Event()
