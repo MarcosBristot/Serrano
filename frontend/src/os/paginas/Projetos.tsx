@@ -13,7 +13,7 @@ import {
   CORES, COR_PROJETO, ROTULO_STATUS_PROJETO,
   type Cor, type Projeto, type ProjetoDetalhe, type StatusProjeto,
 } from "../tarefas";
-import { useResponsaveis } from "./Clientes";
+import { useResponsaveis } from "../consultas";
 import { DetalheTarefa, ListaTarefas, NovaTarefaRapida, useTarefaAberta } from "./Tarefas";
 
 export default function Projetos() {

@@ -13,7 +13,7 @@ import {
   type Conta, type Etapa, type Funil, type Oportunidade, type Plano,
 } from "../crm";
 import { useSessaoOs } from "../sessao";
-import { useResponsaveis } from "./Clientes";
+import { useResponsaveis } from "../consultas";
 
 const CHAVE_FUNIL = ["os", "funil"];
 

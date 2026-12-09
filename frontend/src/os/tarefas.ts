@@ -113,3 +113,43 @@ export const isoHoje = (somaDias = 0) => {
   d.setDate(d.getDate() + somaDias);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
+
+// ------------------------------------------------------------------ processos e atividades
+export interface Etapa {
+  id?: string;
+  titulo: string;
+  descricao: string | null;
+  responsavel_id: string | null;
+  responsavel_nome?: string | null;
+  dias_prazo: number | null;
+  prioridade: Prioridade;
+  itens: string[];
+}
+export interface ResumoModelo { id: string; nome: string; descricao: string | null; cor: Cor; ativo: boolean; etapas: number; usos: number; em_andamento: number }
+export interface Modelo { id: string; nome: string; descricao: string | null; cor: Cor; ativo: boolean; etapas: Etapa[] }
+
+export interface Atividade {
+  id: number;
+  entidade: string;
+  entidade_id: string;
+  tipo: "nota" | "ligacao" | "reuniao" | "email" | "whatsapp" | "mudanca" | "sistema";
+  texto: string;
+  criado_em: string;
+  autor_id: string | null;
+  autor_nome: string | null;
+  alvo_nome: string | null;
+}
+
+export function linkDaEntidade(entidade: string, id: string): string | null {
+  switch (entidade) {
+    case "tarefa": return `/tarefas?t=${id}`;
+    case "projeto": return `/projetos/${id}`;
+    case "conta": return `/clientes/${id}`;
+    case "oportunidade": return "/comercial";
+    case "colaborador": return "/configuracoes";
+    default: return null;
+  }
+}
+export const ROTULO_ENTIDADE: Record<string, string> = {
+  tarefa: "Tarefa", projeto: "Projeto", conta: "Cliente", oportunidade: "Oportunidade", colaborador: "Equipe",
+};

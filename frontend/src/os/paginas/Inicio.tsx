@@ -117,9 +117,9 @@ export default function Inicio() {
             </>
           );
           return pronto ? (
-            <Link key={modulo} to={para} className="cartao block p-5 transition hover:border-broto-400/40">{conteudo}</Link>
+            <Link key={para} to={para} className="cartao block p-5 transition hover:border-broto-400/40">{conteudo}</Link>
           ) : (
-            <div key={modulo} className="cartao p-5 opacity-70">{conteudo}</div>
+            <div key={para} className="cartao p-5 opacity-70">{conteudo}</div>
           );
         })}
       </div>
