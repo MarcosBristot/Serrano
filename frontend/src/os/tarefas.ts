@@ -26,6 +26,7 @@ export interface Tarefa {
   recorrencia: Recorrencia | null;
   origem_id: string | null;
   concluida_em: string | null;
+  reuniao_id: string | null;
   criado_em: string;
   atualizado_em: string;
   itens_total: number;
@@ -147,9 +148,41 @@ export function linkDaEntidade(entidade: string, id: string): string | null {
     case "conta": return `/clientes/${id}`;
     case "oportunidade": return "/comercial";
     case "colaborador": return "/configuracoes";
+    case "reuniao": return `/reunioes/${id}`;
     default: return null;
   }
 }
 export const ROTULO_ENTIDADE: Record<string, string> = {
-  tarefa: "Tarefa", projeto: "Projeto", conta: "Cliente", oportunidade: "Oportunidade", colaborador: "Equipe",
+  tarefa: "Tarefa", projeto: "Projeto", reuniao: "Reunião", conta: "Cliente", oportunidade: "Oportunidade", colaborador: "Equipe",
 };
+
+// ------------------------------------------------------------------ reuniões
+export interface Reuniao {
+  id: string;
+  titulo: string;
+  inicio: string;
+  duracao_min: number;
+  local: string | null;
+  participantes: string[];
+  participantes_nomes: string[];
+  pauta: string | null;
+  ata: string | null;
+  conta_id: string | null;
+  conta_nome: string | null;
+  projeto_id: string | null;
+  projeto_nome: string | null;
+  criado_por: string | null;
+  criado_por_nome: string | null;
+  atualizado_em: string;
+  encaminhamentos: number;
+  encaminhamentos_feitos: number;
+}
+export interface ReuniaoDetalhe extends Reuniao { tarefas: Tarefa[]; pode_editar: boolean }
+
+/** "2026-12-10T14:00" (horário local) para o campo datetime-local. */
+export const paraCampoDataHora = (iso: string) => {
+  const d = new Date(iso);
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+};
+export const horaCurta = (iso: string) => new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });

@@ -150,6 +150,7 @@ MODULO_DA_ENTIDADE: dict[str, Modulo] = {
     "oportunidade": Modulo.COMERCIAL,
     "projeto": Modulo.PROJETOS,
     "tarefa": Modulo.PROJETOS,
+    "reuniao": Modulo.INICIO,
     "assinatura": Modulo.ASSINATURAS,
     "documento": Modulo.DOCUMENTOS,
     "lancamento": Modulo.FINANCEIRO,

@@ -33,6 +33,7 @@ class RepositorioTarefas(Protocol):
         criado_por: UUID | None = None,
         projeto_id: UUID | None = None,
         conta_id: UUID | None = None,
+        reuniao_id: UUID | None = None,
         abertas: bool | None = None,
         busca: str | None = None,
         concluidas_dias: int = 30,
@@ -169,13 +170,15 @@ class ServicoTarefas:
         responsavel_id: UUID | None = None,
         projeto_id: UUID | None = None,
         conta_id: UUID | None = None,
+        reuniao_id: UUID | None = None,
         abertas: bool | None = None,
         busca: str | None = None,
     ) -> list[dict[str, Any]]:
         """``escopo``: ``minhas`` (sou responsável), ``delegadas`` (criei para outros) ou
         ``todas`` (exige ver projetos)."""
         filtros: dict[str, Any] = {
-            "projeto_id": projeto_id, "conta_id": conta_id, "abertas": abertas,
+            "projeto_id": projeto_id, "conta_id": conta_id, "reuniao_id": reuniao_id,
+            "abertas": abertas,
             "busca": (busca or "").strip() or None,
         }  # fmt: skip
         if escopo == "minhas":
@@ -319,21 +322,40 @@ class ServicoTarefas:
                 f"{autor.nome} excluiu a tarefa “{t['titulo']}”.", {}, autor,
             )  # fmt: skip
 
-    def comentar(self, autor: Colaborador, tarefa_id: UUID, texto: str) -> dict[str, Any]:
+    def comentar(
+        self,
+        autor: Colaborador,
+        tarefa_id: UUID,
+        texto: str,
+        mencionados: list[UUID] | None = None,
+    ) -> dict[str, Any]:
+        """Avisa quem criou e o responsável; quem foi @mencionado recebe aviso próprio."""
         t = self._tarefa(tarefa_id)
         if not pode_ver_tarefa(autor, t["responsavel_id"], t["criado_por"]):
             raise Proibido("Você não tem acesso a esta tarefa.", codigo="OS_SEM_PERMISSAO")
         texto = texto.strip()
         if not texto:
             raise Invalido("Escreva o comentário.", codigo="OS_TEXTO")
+        marcados: set[UUID] = set()
+        for pessoa in mencionados or []:
+            linha = self._colaboradores.obter(pessoa)
+            if linha is not None and linha["ativo"]:
+                marcados.add(pessoa)
         registro = self._historico.registrar(
-            "tarefa", str(tarefa_id), "nota", texto[:5000], {}, autor.id
-        )
+            "tarefa", str(tarefa_id), "nota", texto[:5000],
+            {"mencionados": sorted(str(m) for m in marcados)} if marcados else {}, autor.id,
+        )  # fmt: skip
         resumo = texto if len(texto) <= 120 else texto[:117] + "…"
-        for para in {t["responsavel_id"], t["criado_por"]}:
+        link = _link(tarefa_id)
+        for para in marcados:
+            self._avisar(
+                para, autor, "mencao",
+                f"{autor.nome} mencionou você em “{t['titulo']}”: {resumo}", link,
+            )  # fmt: skip
+        for para in {t["responsavel_id"], t["criado_por"]} - marcados:
             self._avisar(
                 para, autor, "tarefa_comentario",
-                f"{autor.nome} comentou em “{t['titulo']}”: {resumo}", _link(tarefa_id),
+                f"{autor.nome} comentou em “{t['titulo']}”: {resumo}", link,
             )  # fmt: skip
         return registro
 
