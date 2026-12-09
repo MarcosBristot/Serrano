@@ -238,3 +238,30 @@ Decidido: mesmo repositório (OS como módulo); COO com operação e financeiro.
 - Testes: `tests/unit/test_gestao_acesso.py` e `tests/integracao/test_gestao.py`.
 
 Para publicar (exige aprovação): aplicar a migration no banco de produção, cadastrar o primeiro admin pelo CLI, incluir `https://os.sistemaserrano.com.br` em `CORS_ORIGENS` da API, publicar `dist-os` com `wrangler deploy --config wrangler.os.jsonc` e apontar o subdomínio na Cloudflare.
+
+## 13. Fase 1: clientes e comercial
+
+- Migration `20261210000000_os_crm.sql`:
+  - `gestao.contas`: lead e cliente na mesma tabela, com estágio `lead → negociacao → cliente → inativo`. O vínculo único `organizacao_id` liga a conta à fazenda do app;
+  - `gestao.pessoas`: contatos da conta, com um principal;
+  - `gestao.oportunidades`: funil `novo → qualificado → demonstracao → proposta → negociacao → ganha | perdida`, com motivo obrigatório na perda;
+  - funções de leitura do produto (`gestao.organizacoes_produto`, `gestao.pedidos_sem_oportunidade`). Elas leem plano, uso e pedidos de todas as fazendas sem abrir o RLS do produto.
+- Regras (`domain/gestao/crm.py`):
+  - oportunidade ganha faz a conta virar cliente;
+  - um lead que avança no funil passa a "em negociação";
+  - cliente não regride por causa do funil;
+  - CPF e CNPJ são guardados só com os dígitos;
+  - o valor ponderado do funil usa a chance de cada etapa.
+- Automações (worker, a cada 5 minutos, e botão "Buscar novos leads"):
+  - contato novo do formulário do site cria conta, contato principal e oportunidade;
+  - pedido de plano feito no app cria uma oportunidade em "qualificado", com o valor do plano, na conta da fazenda (que é criada se não existir).
+  Os dois caminhos são idempotentes e registram tudo na linha do tempo.
+- Rotas:
+  - contas: `/os/contas` (lista com filtro e busca, ficha, edição), `/os/contas/{id}/pessoas` e `/os/pessoas/{id}`;
+  - comercial: `/os/funil`, `/os/oportunidades`, `/os/comercial/importar`;
+  - apoio: `/os/planos`, `/os/produto/organizacoes`, `/os/responsaveis`, `/os/resumo`.
+- Telas:
+  - **Clientes:** lista com estágios e busca; ficha com dados, contatos, oportunidades, uso do app (plano, máquinas, envios, alertas) e linha do tempo para registrar ligação, WhatsApp, reunião e nota.
+  - **Comercial:** funil em colunas, que se arrasta no computador e rola para o lado no celular; indicadores (em aberto, potencial, previsão ponderada, ganhas); gaveta da oportunidade com etapa, ganhou/perdeu e linha do tempo.
+  - **Início:** números do comercial e pendências (leads sem responsável, previsão vencida).
+- Fica para a fase 2: ao ganhar, criar sozinho o projeto de implantação. Fica para a fase 3: criar a assinatura e as cobranças.

@@ -17,8 +17,8 @@ export interface InfoModulo {
 
 export const MODULOS: InfoModulo[] = [
   { modulo: "inicio", rotulo: "Início", descricao: "Indicadores, pendências e resultados", icone: Home, para: "/", pronto: true, fase: 0 },
-  { modulo: "comercial", rotulo: "Comercial", descricao: "Leads, oportunidades, propostas e funil", icone: Briefcase, para: "/comercial", pronto: false, fase: 1 },
-  { modulo: "clientes", rotulo: "Clientes", descricao: "Cadastro, histórico, contratos e relacionamento", icone: Users, para: "/clientes", pronto: false, fase: 1 },
+  { modulo: "comercial", rotulo: "Comercial", descricao: "Leads, oportunidades, propostas e funil", icone: Briefcase, para: "/comercial", pronto: true, fase: 1 },
+  { modulo: "clientes", rotulo: "Clientes", descricao: "Cadastro, histórico, contratos e relacionamento", icone: Users, para: "/clientes", pronto: true, fase: 1 },
   { modulo: "projetos", rotulo: "Projetos", descricao: "Implantações, etapas, tarefas, responsáveis e prazos", icone: FolderKanban, para: "/projetos", pronto: false, fase: 2 },
   { modulo: "assinaturas", rotulo: "Assinaturas", descricao: "Planos, mensalidades e vencimentos", icone: CreditCard, para: "/assinaturas", pronto: false, fase: 3 },
   { modulo: "financeiro", rotulo: "Financeiro", descricao: "Receitas, despesas e indicadores", icone: Landmark, para: "/financeiro", pronto: false, fase: 3 },

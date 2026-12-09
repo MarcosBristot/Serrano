@@ -1,8 +1,10 @@
 /** Início do OS. Os indicadores entram junto com cada módulo (fases 1 a 5). */
-import { ArrowRight } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { AlertTriangle, ArrowRight, Briefcase, Trophy, UserPlus, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 
-import { Cabecalho, Selo } from "../../componentes/ui";
+import { Cabecalho, Kpi, Selo } from "../../componentes/ui";
+import { api } from "../../lib/api";
 import { MODULOS } from "../modulos";
 import { useSessaoOs } from "../sessao";
 import { ROTULO_NIVEL } from "../tipos";
@@ -10,6 +12,36 @@ import { ROTULO_NIVEL } from "../tipos";
 function saudacao(agora = new Date()) {
   const h = agora.getHours();
   return h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
+}
+
+interface Resumo {
+  leads?: number; em_negociacao?: number; clientes?: number; oportunidades_abertas?: number;
+  ganhas_no_mes?: number; sem_responsavel?: number; atrasadas?: number;
+}
+
+function Indicadores() {
+  const resumo = useQuery({ queryKey: ["os", "resumo"], queryFn: () => api<Resumo>("/os/resumo") });
+  const r = resumo.data;
+  if (!r || r.clientes === undefined) return null;
+  const pendencias = [
+    r.sem_responsavel ? { texto: `${r.sem_responsavel} lead(s) novo(s) sem responsável`, para: "/comercial" } : null,
+    r.atrasadas ? { texto: `${r.atrasadas} oportunidade(s) com previsão de fechamento vencida`, para: "/comercial" } : null,
+  ].filter((p): p is { texto: string; para: string } => p !== null);
+  return (
+    <div className="mb-6 space-y-3">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Kpi rotulo="Clientes" valor={String(r.clientes)} icone={Users} />
+        <Kpi rotulo="Leads" valor={String(r.leads)} detalhe={`${r.em_negociacao} em negociação`} icone={UserPlus} tom="ceu" />
+        <Kpi rotulo="Oportunidades abertas" valor={String(r.oportunidades_abertas)} icone={Briefcase} tom="trigo" />
+        <Kpi rotulo="Ganhas no mês" valor={String(r.ganhas_no_mes)} icone={Trophy} />
+      </div>
+      {pendencias.map((p) => (
+        <Link key={p.texto} to={p.para} className="flex items-center gap-2 rounded-xl border border-trigo-400/25 bg-trigo-400/10 px-4 py-2.5 text-sm text-trigo-200 hover:border-trigo-400/50">
+          <AlertTriangle size={16} /> {p.texto} <ArrowRight size={14} className="ml-auto" />
+        </Link>
+      ))}
+    </div>
+  );
 }
 
 export default function Inicio() {
@@ -22,6 +54,7 @@ export default function Inicio() {
         titulo={`${saudacao()}, ${primeiroNome}`}
         sub="A operação da Serrano num lugar só: comercial, clientes, implantação, assinaturas e financeiro."
       />
+      <Indicadores />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {meus.map(({ modulo, rotulo, descricao, icone: Icone, para, pronto, fase }) => {
           const nivel = eu?.permissoes[modulo] ?? "nenhum";
