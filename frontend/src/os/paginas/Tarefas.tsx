@@ -17,7 +17,7 @@ import {
   type Prioridade, type Projeto, type Recorrencia, type StatusTarefa, type Tarefa, type TarefaDetalhe,
 } from "../tarefas";
 import type { RegistroHistorico } from "../tipos";
-import { useResponsaveis } from "./Clientes";
+import { useResponsaveis } from "../consultas";
 
 type Escopo = "minhas" | "delegadas" | "todas";
 
@@ -504,6 +504,28 @@ function Comentarios({ tarefaId }: { tarefaId: string }) {
           ))}
         </ol>
       )}
+    </div>
+  );
+}
+
+/** Tarefas ligadas a um cliente (na ficha da conta). */
+export function TarefasDaConta({ contaId }: { contaId: string }) {
+  const { pode } = useSessaoOs();
+  const { aberta, abrir } = useTarefaAberta();
+  const tarefas = useQuery({
+    queryKey: ["os", "tarefas", "conta", contaId],
+    queryFn: () => api<Tarefa[]>("/os/tarefas", { params: { escopo: "todas", conta_id: contaId } }),
+    enabled: pode("projetos"),
+  });
+  if (!pode("projetos")) return null;
+  return (
+    <div className="space-y-3">
+      <h3 className="text-sm font-bold uppercase tracking-wide text-folha-900/60">Tarefas deste cliente</h3>
+      <NovaTarefaRapida contaId={contaId} />
+      {tarefas.isLoading ? <Carregando /> : (tarefas.data ?? []).length > 0 && (
+        <ListaTarefas tarefas={tarefas.data ?? []} aoAbrir={abrir} />
+      )}
+      {aberta && <DetalheTarefa id={aberta} aoFechar={() => abrir(null)} />}
     </div>
   );
 }

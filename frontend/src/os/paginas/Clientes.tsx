@@ -12,9 +12,11 @@ import { data, haQuanto } from "../../lib/formato";
 import { LinhaDoTempo } from "../componentes";
 import {
   ESTAGIOS, ORIGENS, ROTULO_ESTAGIO, ROTULO_ETAPA, ROTULO_ORIGEM_CRM, TOM_ESTAGIO, numOuNulo, reais,
-  type Conta, type Estagio, type Ficha, type OrgProduto, type Pessoa, type Responsavel,
+  type Conta, type Estagio, type Ficha, type OrgProduto, type Pessoa,
 } from "../crm";
+import { useResponsaveis } from "../consultas";
 import { useSessaoOs } from "../sessao";
+import { TarefasDaConta } from "./Tarefas";
 
 export default function Clientes() {
   return (
@@ -25,9 +27,6 @@ export default function Clientes() {
   );
 }
 
-export function useResponsaveis() {
-  return useQuery({ queryKey: ["os", "responsaveis"], queryFn: () => api<Responsavel[]>("/os/responsaveis"), staleTime: 60_000 });
-}
 
 // ------------------------------------------------------------------ lista
 function ListaContas() {
@@ -170,6 +169,7 @@ function FichaConta() {
           {editando ? <EditarConta conta={c} aoFechar={() => setEditando(false)} /> : <DadosConta conta={c} />}
           <Pessoas conta={c} editar={editar} />
           {pode("comercial") && <OportunidadesDaConta conta={c} />}
+          <TarefasDaConta contaId={c.id} />
           <ProdutoDaConta conta={c} editar={editar} />
         </div>
         <div className="cartao h-fit p-5">
