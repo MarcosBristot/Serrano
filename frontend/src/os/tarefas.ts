@@ -1,0 +1,115 @@
+/** Tipos e rótulos de tarefas, projetos e avisos (/api/v1/os/tarefas, /projetos, /notificacoes). */
+export type StatusTarefa = "a_fazer" | "fazendo" | "revisao" | "feito" | "cancelada";
+export type Prioridade = "baixa" | "media" | "alta" | "urgente";
+export type Recorrencia = "diaria" | "semanal" | "quinzenal" | "mensal";
+export type StatusProjeto = "ativo" | "pausado" | "concluido" | "arquivado";
+export type Cor = "broto" | "trigo" | "ceu" | "rosa" | "terra" | "violeta";
+
+export interface Tarefa {
+  id: string;
+  titulo: string;
+  descricao: string | null;
+  status: StatusTarefa;
+  prioridade: Prioridade;
+  responsavel_id: string | null;
+  responsavel_nome: string | null;
+  criado_por: string | null;
+  criado_por_nome: string | null;
+  projeto_id: string | null;
+  projeto_nome: string | null;
+  projeto_cor: Cor | null;
+  conta_id: string | null;
+  conta_nome: string | null;
+  oportunidade_id: string | null;
+  prazo: string | null;
+  etiquetas: string[];
+  recorrencia: Recorrencia | null;
+  origem_id: string | null;
+  concluida_em: string | null;
+  criado_em: string;
+  atualizado_em: string;
+  itens_total: number;
+  itens_feitos: number;
+  comentarios: number;
+}
+
+export interface Item { id: string; tarefa_id: string; texto: string; feito: boolean; ordem: number }
+export interface TarefaDetalhe extends Tarefa { itens: Item[]; pode_editar: boolean }
+
+export interface Projeto {
+  id: string;
+  nome: string;
+  descricao: string | null;
+  status: StatusProjeto;
+  cor: Cor;
+  responsavel_id: string | null;
+  responsavel_nome: string | null;
+  conta_id: string | null;
+  conta_nome: string | null;
+  prazo: string | null;
+  criado_em: string;
+  atualizado_em: string;
+  tarefas_total: number;
+  tarefas_feitas: number;
+  tarefas_atrasadas: number;
+}
+export interface ProjetoDetalhe extends Projeto { tarefas: Tarefa[] }
+
+export interface Notificacao { id: number; tipo: string; texto: string; link: string | null; lida_em: string | null; criado_em: string; autor_nome: string | null }
+
+export interface ResumoTarefas {
+  minhas_abertas: number;
+  minhas_atrasadas: number;
+  minhas_hoje: number;
+  delegadas_abertas: number;
+  time_abertas?: number;
+  time_atrasadas?: number;
+  sem_responsavel?: number;
+  por_pessoa?: { id: string; nome: string; abertas: number; atrasadas: number; feitas_7d: number }[];
+}
+
+export const STATUS: StatusTarefa[] = ["a_fazer", "fazendo", "revisao", "feito", "cancelada"];
+export const STATUS_QUADRO: StatusTarefa[] = ["a_fazer", "fazendo", "revisao", "feito"];
+export const ROTULO_STATUS: Record<StatusTarefa, string> = {
+  a_fazer: "A fazer", fazendo: "Fazendo", revisao: "Em revisão", feito: "Feito", cancelada: "Cancelada",
+};
+export const TOM_STATUS = { a_fazer: "neutro", fazendo: "info", revisao: "atencao", feito: "ok", cancelada: "neutro" } as const;
+
+export const PRIORIDADES: Prioridade[] = ["urgente", "alta", "media", "baixa"];
+export const ROTULO_PRIORIDADE: Record<Prioridade, string> = { urgente: "Urgente", alta: "Alta", media: "Média", baixa: "Baixa" };
+export const COR_PRIORIDADE: Record<Prioridade, string> = {
+  urgente: "text-rose-300", alta: "text-trigo-300", media: "text-sky-300", baixa: "text-folha-900/45",
+};
+
+export const ROTULO_RECORRENCIA: Record<Recorrencia, string> = {
+  diaria: "Todo dia", semanal: "Toda semana", quinzenal: "A cada 15 dias", mensal: "Todo mês",
+};
+
+export const ROTULO_STATUS_PROJETO: Record<StatusProjeto, string> = {
+  ativo: "Ativo", pausado: "Pausado", concluido: "Concluído", arquivado: "Arquivado",
+};
+export const CORES: Cor[] = ["broto", "trigo", "ceu", "rosa", "terra", "violeta"];
+export const COR_PROJETO: Record<Cor, string> = {
+  broto: "bg-broto-400", trigo: "bg-trigo-400", ceu: "bg-sky-400", rosa: "bg-rose-400", terra: "bg-orange-400", violeta: "bg-violet-400",
+};
+
+/** "hoje", "amanhã", "atrasada 3 dias", "12/12". */
+export function prazoTexto(prazo: string | null, aberta = true): { texto: string; tom: string } | null {
+  if (!prazo) return null;
+  const hoje = new Date(new Date().toDateString());
+  const d = new Date(prazo + "T00:00:00");
+  const dias = Math.round((d.getTime() - hoje.getTime()) / 86_400_000);
+  const curto = d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+  if (!aberta) return { texto: curto, tom: "text-folha-900/45" };
+  if (dias < 0) return { texto: dias === -1 ? "venceu ontem" : `atrasada ${-dias} dias`, tom: "text-rose-300" };
+  if (dias === 0) return { texto: "hoje", tom: "text-trigo-300" };
+  if (dias === 1) return { texto: "amanhã", tom: "text-trigo-200/80" };
+  if (dias < 7) return { texto: d.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "") + " " + curto, tom: "text-folha-900/60" };
+  return { texto: curto, tom: "text-folha-900/60" };
+}
+
+export const isoHoje = (somaDias = 0) => {
+  const d = new Date();
+  d.setDate(d.getDate() + somaDias);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};

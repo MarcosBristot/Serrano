@@ -13,6 +13,8 @@ import { useSessaoOs } from "./sessao";
 const Configuracoes = lazy(() => import("./paginas/Configuracoes"));
 const Clientes = lazy(() => import("./paginas/Clientes"));
 const Comercial = lazy(() => import("./paginas/Comercial"));
+const Tarefas = lazy(() => import("./paginas/Tarefas"));
+const Projetos = lazy(() => import("./paginas/Projetos"));
 
 export default function OsApp() {
   const { sessao, carregando, eu, erro, pode } = useSessaoOs();
@@ -28,6 +30,8 @@ export default function OsApp() {
         {pode("configuracoes") && <Route path="configuracoes/*" element={<Configuracoes />} />}
         {pode("clientes") && <Route path="clientes/*" element={<Clientes />} />}
         {pode("comercial") && <Route path="comercial" element={<Comercial />} />}
+        <Route path="tarefas" element={<Tarefas />} />
+        {pode("projetos") && <Route path="projetos/*" element={<Projetos />} />}
         {MODULOS.filter((m) => !m.pronto && pode(m.modulo)).map((m) => (
           <Route key={m.modulo} path={m.para.slice(1)} element={<EmBreve info={m} />} />
         ))}

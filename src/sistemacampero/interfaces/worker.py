@@ -195,6 +195,8 @@ def main() -> int:
             *([_a_cada(900, resumo.enviar_da_semana)] if (resumo := c.resumo_semanal) else []),
             # Serrano OS: leads do site e pedidos de plano entram sozinhos no funil.
             *([_a_cada(300, crm.importar_entradas)] if (crm := c.crm) else []),
+            # Serrano OS: aviso diário de tarefa vencendo hoje ou atrasada (idempotente por dia).
+            *([_a_cada(1800, tarefas.avisar_prazos)] if (tarefas := c.tarefas) else []),
         ],
     )
     parar = threading.Event()
