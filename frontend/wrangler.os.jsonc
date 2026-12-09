@@ -6,5 +6,7 @@
   "assets": {
     "directory": "./dist-os",
     "not_found_handling": "single-page-application"
-  }
+  },
+  // Domínio próprio: o wrangler cria o registro DNS na zona sistemaserrano.com.br.
+  "routes": [{ "pattern": "os.sistemaserrano.com.br", "custom_domain": true }]
 }
