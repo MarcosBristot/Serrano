@@ -54,6 +54,10 @@ class TextoIn(BaseModel):
     texto: str = Field(min_length=1, max_length=5000)
 
 
+class ComentarioIn(TextoIn):
+    mencionados: list[UUID] = Field(default_factory=list, max_length=20)
+
+
 class ItemPatch(BaseModel):
     texto: str | None = Field(None, min_length=1, max_length=300)
     feito: bool | None = None
@@ -96,12 +100,13 @@ def listar_tarefas(
     responsavel_id: UUID | None = None,
     projeto_id: UUID | None = None,
     conta_id: UUID | None = None,
+    reuniao_id: UUID | None = None,
     abertas: bool | None = None,
     busca: str | None = None,
 ) -> list[dict[str, Any]]:
     return _s(c).listar(
         col, escopo=escopo, responsavel_id=responsavel_id, projeto_id=projeto_id,
-        conta_id=conta_id, abertas=abertas, busca=busca,
+        conta_id=conta_id, reuniao_id=reuniao_id, abertas=abertas, busca=busca,
     )  # fmt: skip
 
 
@@ -132,9 +137,9 @@ def remover_tarefa(c: ContainerDep, col: ColaboradorDep, tarefa_id: UUID) -> Res
 
 @router.post("/tarefas/{tarefa_id}/comentarios", status_code=status.HTTP_201_CREATED)
 def comentar(
-    c: ContainerDep, col: ColaboradorDep, tarefa_id: UUID, corpo: TextoIn
+    c: ContainerDep, col: ColaboradorDep, tarefa_id: UUID, corpo: ComentarioIn
 ) -> dict[str, Any]:
-    return _s(c).comentar(col, tarefa_id, corpo.texto)
+    return _s(c).comentar(col, tarefa_id, corpo.texto, corpo.mencionados)
 
 
 @router.post("/tarefas/{tarefa_id}/itens", status_code=status.HTTP_201_CREATED)

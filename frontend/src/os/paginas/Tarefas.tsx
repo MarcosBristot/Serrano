@@ -10,6 +10,7 @@ import { Cabecalho, Carregando, Erro, Vazio } from "../../componentes/ui";
 import { api } from "../../lib/api";
 import { dataHora } from "../../lib/formato";
 import { Gaveta } from "../componentes";
+import { CampoComMencao, TextoComMencoes, useMencoes } from "../Mencoes";
 import { useSessaoOs } from "../sessao";
 import {
   COR_PRIORIDADE, COR_PROJETO, PRIORIDADES, ROTULO_PRIORIDADE, ROTULO_RECORRENCIA, ROTULO_STATUS, STATUS, STATUS_QUADRO,
@@ -478,14 +479,16 @@ function Comentarios({ tarefaId }: { tarefaId: string }) {
   const chave = ["os", "historico", "tarefa", tarefaId];
   const lista = useQuery({ queryKey: chave, queryFn: () => api<RegistroHistorico[]>(`/os/historico/tarefa/${tarefaId}`) });
   const [texto, setTexto] = useState("");
+  const mencoes = useMencoes();
+  const time = useResponsaveis();
   const enviar = useMutation({
-    mutationFn: () => api(`/os/tarefas/${tarefaId}/comentarios`, { metodo: "POST", corpo: { texto } }),
-    onSuccess: () => { setTexto(""); qc.invalidateQueries({ queryKey: chave }); qc.invalidateQueries({ queryKey: ["os", "tarefas"] }); },
+    mutationFn: () => api(`/os/tarefas/${tarefaId}/comentarios`, { metodo: "POST", corpo: { texto, mencionados: mencoes.ids(texto) } }),
+    onSuccess: () => { setTexto(""); mencoes.limpar(); qc.invalidateQueries({ queryKey: chave }); qc.invalidateQueries({ queryKey: ["os", "tarefas"] }); },
   });
   return (
     <div className="space-y-3">
       <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); if (texto.trim()) enviar.mutate(); }}>
-        <textarea className="campo min-h-[60px]" placeholder="Escreva um comentário… quem criou e o responsável são avisados." value={texto} maxLength={5000} onChange={(e) => setTexto(e.target.value)} />
+        <CampoComMencao className="min-h-[60px]" placeholder="Escreva um comentário… use @ para chamar alguém do time." valor={texto} aoMudar={setTexto} aoMarcar={mencoes.marcar} />
         {enviar.error && <Erro erro={enviar.error} />}
         <div className="flex justify-end"><button className="btn-primario !py-1.5" disabled={enviar.isPending || !texto.trim()}>Comentar</button></div>
       </form>
@@ -494,7 +497,7 @@ function Comentarios({ tarefaId }: { tarefaId: string }) {
           {(lista.data ?? []).map((h) => h.tipo === "nota" ? (
             <li key={h.id} className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-sm">
               <div className="mb-1 text-xs text-folha-900/55"><b className="text-folha-950">{h.autor_nome}</b> · {dataHora(h.criado_em)}</div>
-              <div className="whitespace-pre-wrap">{h.texto}</div>
+              <div className="whitespace-pre-wrap"><TextoComMencoes texto={h.texto} nomes={(time.data ?? []).map((p) => p.nome)} /></div>
             </li>
           ) : (
             <li key={h.id} className="flex gap-2 px-1 text-xs text-folha-900/50">

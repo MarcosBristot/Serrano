@@ -12,6 +12,7 @@ from sistemacampero.application.fechamento import ServicoFechamento
 from sistemacampero.application.gestao.colaboradores import ServicoColaboradores
 from sistemacampero.application.gestao.crm import ServicoCrm
 from sistemacampero.application.gestao.processos import ServicoProcessos
+from sistemacampero.application.gestao.reunioes import ServicoReunioes
 from sistemacampero.application.gestao.tarefas import ServicoTarefas
 from sistemacampero.application.ingestao import ExecutorDeJobs, ServicoIngestao
 from sistemacampero.application.kpis import ServicoKpis
@@ -41,6 +42,7 @@ from sistemacampero.infrastructure.persistence.gestao.colaboradores import (
 )
 from sistemacampero.infrastructure.persistence.gestao.crm import PostgresCrm
 from sistemacampero.infrastructure.persistence.gestao.processos import PostgresProcessos
+from sistemacampero.infrastructure.persistence.gestao.reunioes import PostgresReunioes
 from sistemacampero.infrastructure.persistence.gestao.tarefas import PostgresTarefas
 from sistemacampero.infrastructure.persistence.ingestao import (
     PostgresFilaDeJobs,
@@ -119,6 +121,7 @@ class Container:
     crm: ServicoCrm | None = None
     tarefas: ServicoTarefas | None = None
     processos: ServicoProcessos | None = None
+    reunioes: ServicoReunioes | None = None
     plataforma: PostgresPlataforma | None = None
 
     def fechar(self) -> None:
@@ -198,7 +201,8 @@ def construir(settings: Settings, storage: Armazenamento | None = None) -> Conta
     manutencao = ServicoManutencao(PostgresManutencao(db))
     repo_colaboradores = PostgresColaboradores(db)
     historico_os = PostgresHistorico(db)
-    tarefas_os = ServicoTarefas(PostgresTarefas(db), repo_colaboradores, historico_os)
+    repo_tarefas_os = PostgresTarefas(db)
+    tarefas_os = ServicoTarefas(repo_tarefas_os, repo_colaboradores, historico_os)
     return Container(
         settings=settings,
         tenancy=ServicoTenancy(PostgresRepositorioOrganizacoes(db)),
@@ -242,4 +246,7 @@ def construir(settings: Settings, storage: Armazenamento | None = None) -> Conta
         crm=ServicoCrm(PostgresCrm(db), repo_colaboradores, historico_os),
         tarefas=tarefas_os,
         processos=ServicoProcessos(PostgresProcessos(db), repo_colaboradores, tarefas_os),
+        reunioes=ServicoReunioes(
+            PostgresReunioes(db), repo_colaboradores, historico_os, tarefas_os, repo_tarefas_os
+        ),
     )

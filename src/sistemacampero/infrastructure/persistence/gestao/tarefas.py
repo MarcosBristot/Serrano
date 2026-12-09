@@ -13,7 +13,7 @@ from sistemacampero.infrastructure.persistence.db import Database
 _TAREFA = """
     t.id, t.titulo, t.descricao, t.status, t.prioridade, t.responsavel_id, t.projeto_id,
     t.conta_id, t.oportunidade_id, t.prazo, t.etiquetas, t.recorrencia, t.origem_id,
-    t.concluida_em, t.criado_por, t.criado_em, t.atualizado_em,
+    t.concluida_em, t.criado_por, t.criado_em, t.atualizado_em, t.reuniao_id,
     r.nome as responsavel_nome, cr.nome as criado_por_nome, p.nome as projeto_nome,
     p.cor as projeto_cor, c.nome as conta_nome,
     (select count(*) from gestao.tarefa_itens i where i.tarefa_id = t.id) as itens_total,
@@ -48,7 +48,7 @@ _DE_PROJETO = """
 
 CAMPOS_TAREFA = {
     "titulo", "descricao", "status", "prioridade", "responsavel_id", "projeto_id", "conta_id",
-    "oportunidade_id", "prazo", "etiquetas", "recorrencia", "concluida_em",
+    "oportunidade_id", "prazo", "etiquetas", "recorrencia", "concluida_em", "reuniao_id",
 }  # fmt: skip
 CAMPOS_PROJETO = {"nome", "descricao", "status", "cor", "responsavel_id", "conta_id", "prazo"}
 
@@ -84,6 +84,7 @@ class PostgresTarefas:
         criado_por: UUID | None = None,
         projeto_id: UUID | None = None,
         conta_id: UUID | None = None,
+        reuniao_id: UUID | None = None,
         abertas: bool | None = None,
         busca: str | None = None,
         concluidas_dias: int = 30,
@@ -99,6 +100,7 @@ class PostgresTarefas:
             ("t.criado_por", criado_por),
             ("t.projeto_id", projeto_id),
             ("t.conta_id", conta_id),
+            ("t.reuniao_id", reuniao_id),
         ):
             if valor is not None:
                 filtros.append(f"{coluna} = %s")
