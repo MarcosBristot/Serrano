@@ -33,6 +33,7 @@ from sistemacampero.interfaces.api.routers import (
     exportacao,
     gestao,
     gestao_crm,
+    gestao_financeiro,
     gestao_processos,
     gestao_reunioes,
     gestao_tarefas,
@@ -145,4 +146,5 @@ def create_app(
     app.include_router(gestao_tarefas.router, prefix=PREFIXO)
     app.include_router(gestao_processos.router, prefix=PREFIXO)
     app.include_router(gestao_reunioes.router, prefix=PREFIXO)
+    app.include_router(gestao_financeiro.router, prefix=PREFIXO)
     return app

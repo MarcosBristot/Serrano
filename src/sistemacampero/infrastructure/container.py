@@ -11,6 +11,7 @@ from sistemacampero.application.exportacao import ServicoExportacao
 from sistemacampero.application.fechamento import ServicoFechamento
 from sistemacampero.application.gestao.colaboradores import ServicoColaboradores
 from sistemacampero.application.gestao.crm import ServicoCrm
+from sistemacampero.application.gestao.financeiro import ServicoFinanceiro
 from sistemacampero.application.gestao.processos import ServicoProcessos
 from sistemacampero.application.gestao.reunioes import ServicoReunioes
 from sistemacampero.application.gestao.tarefas import ServicoTarefas
@@ -41,6 +42,7 @@ from sistemacampero.infrastructure.persistence.gestao.colaboradores import (
     PostgresHistorico,
 )
 from sistemacampero.infrastructure.persistence.gestao.crm import PostgresCrm
+from sistemacampero.infrastructure.persistence.gestao.financeiro import PostgresFinanceiro
 from sistemacampero.infrastructure.persistence.gestao.processos import PostgresProcessos
 from sistemacampero.infrastructure.persistence.gestao.reunioes import PostgresReunioes
 from sistemacampero.infrastructure.persistence.gestao.tarefas import PostgresTarefas
@@ -122,6 +124,7 @@ class Container:
     tarefas: ServicoTarefas | None = None
     processos: ServicoProcessos | None = None
     reunioes: ServicoReunioes | None = None
+    financeiro: ServicoFinanceiro | None = None
     plataforma: PostgresPlataforma | None = None
 
     def fechar(self) -> None:
@@ -248,5 +251,8 @@ def construir(settings: Settings, storage: Armazenamento | None = None) -> Conta
         processos=ServicoProcessos(PostgresProcessos(db), repo_colaboradores, tarefas_os),
         reunioes=ServicoReunioes(
             PostgresReunioes(db), repo_colaboradores, historico_os, tarefas_os, repo_tarefas_os
+        ),
+        financeiro=ServicoFinanceiro(
+            PostgresFinanceiro(db), repo_colaboradores, historico_os, repo_tarefas_os
         ),
     )
