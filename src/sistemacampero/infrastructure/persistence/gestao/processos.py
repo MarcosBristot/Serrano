@@ -100,6 +100,7 @@ class PostgresProcessos:
         entidade: str | None,
         antes_de: int | None,
         limite: int,
+        leitor_id: UUID | None = None,
     ) -> list[dict[str, Any]]:
         """Histórico de todo o OS, mais recente primeiro, com o nome do item afetado."""
         with self._db.transacao(None) as conn:
@@ -108,7 +109,7 @@ class PostgresProcessos:
                           h.autor_id, a.nome as autor_nome,
                           coalesce(
                               t.titulo, p.nome, c.nome, o.titulo, col.nome, reu.titulo,
-                              lan.descricao
+                              lan.descricao, doc.titulo
                           )
                               as alvo_nome
                    from gestao.historico h
@@ -127,13 +128,17 @@ class PostgresProcessos:
                           on h.entidade = 'reuniao' and reu.id::text = h.entidade_id
                    left join gestao.lancamentos lan
                           on h.entidade = 'lancamento' and lan.id::text = h.entidade_id
+                   left join gestao.documentos doc
+                          on h.entidade = 'documento' and doc.id::text = h.entidade_id
                    where h.entidade = any(%s)
                      and (%s::uuid is null or h.autor_id = %s)
                      and (%s::text is null or h.entidade = %s)
                      and (%s::bigint is null or h.id < %s)
+                     and (doc.id is null or not doc.restrito
+                          or %s::uuid is null or doc.criado_por = %s)
                    order by h.id desc limit %s""",
                 (
                     entidades, autor_id, autor_id, entidade, entidade, antes_de, antes_de,
-                    limite,
+                    leitor_id, leitor_id, limite,
                 ),
             ).fetchall()  # fmt: skip

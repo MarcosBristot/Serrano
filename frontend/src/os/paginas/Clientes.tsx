@@ -16,6 +16,7 @@ import {
 } from "../crm";
 import { useResponsaveis } from "../consultas";
 import { useSessaoOs } from "../sessao";
+import { DocumentosDe } from "./Documentos";
 import { TarefasDaConta } from "./Tarefas";
 
 export default function Clientes() {
@@ -164,12 +165,13 @@ function FichaConta() {
           {editar && !editando && <button className="btn-secundario" onClick={() => setEditando(true)}><Pencil size={15} /> Editar</button>}
         </div>}
       />
-      <div className="grid gap-5 lg:grid-cols-[1fr_380px]">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-5">
           {editando ? <EditarConta conta={c} aoFechar={() => setEditando(false)} /> : <DadosConta conta={c} />}
           <Pessoas conta={c} editar={editar} />
           {pode("comercial") && <OportunidadesDaConta conta={c} />}
           <TarefasDaConta contaId={c.id} />
+          <DocumentosDe contaId={c.id} />
           <ProdutoDaConta conta={c} editar={editar} />
         </div>
         <div className="cartao h-fit p-5">

@@ -147,3 +147,26 @@ export async function baixar(caminho: string, params: Params, nome: string): Pro
   a.click();
   URL.revokeObjectURL(url);
 }
+
+/** Envio de formulário (multipart) com progresso, para uploads de até ~50 MB. */
+export async function enviarFormulario<T>(caminho: string, form: FormData, aoProgredir: (fracao: number) => void = () => {}): Promise<T> {
+  let total = 0;
+  for (const v of form.values()) if (v instanceof Blob) total += v.size;
+  return xhrComProgresso<T>("POST", comParams(caminho), form, (n) => aoProgredir(total ? Math.min(1, n / total) : 1));
+}
+
+/** Abre um arquivo autenticado numa nova aba (PDF, imagem). Se o navegador bloquear a aba, baixa. */
+export async function abrirArquivo(caminho: string, params: Params, nome: string): Promise<void> {
+  const janela = window.open("", "_blank");
+  try {
+    const resp = await fetch(comParams(caminho, params), { headers: await cabecalhos() });
+    if (!resp.ok) throw await erroDe(resp);
+    const url = URL.createObjectURL(await resp.blob());
+    if (janela) janela.location.href = url;
+    else Object.assign(document.createElement("a"), { href: url, download: nome }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  } catch (e) {
+    janela?.close();
+    throw e;
+  }
+}

@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends, Query, status
 from pydantic import BaseModel, EmailStr, Field
 
 from sistemacampero.application.gestao.colaboradores import ServicoColaboradores
+from sistemacampero.domain.errors import NaoEncontrado
 from sistemacampero.domain.gestao.acesso import (
     MATRIZ,
     ROTULO_PAPEL,
@@ -144,6 +145,18 @@ def atualizar_colaborador(
 
 
 # ------------------------------------------------------------------ linha do tempo
+def _restrito(c: ContainerDep, col: Colaborador, entidade: str, entidade_id: str) -> None:
+    """Documento restrito: o histórico segue a mesma regra de acesso do documento."""
+    if entidade == "documento" and c.documentos is not None:
+        try:
+            doc_id = UUID(entidade_id)
+        except ValueError:
+            raise NaoEncontrado(
+                "Documento não encontrado.", codigo="OS_DOCUMENTO_INEXISTENTE"
+            ) from None
+        c.documentos.verificar_acesso(col, doc_id)
+
+
 @router.get("/historico/{entidade}/{entidade_id}")
 def historico(
     c: ContainerDep,
@@ -154,6 +167,7 @@ def historico(
     antes_de: int | None = None,
 ) -> list[dict[str, Any]]:
     col.exigir(modulo_da_entidade(entidade), Nivel.LER)
+    _restrito(c, col, entidade, entidade_id)
     return _servico(c).historico(entidade, entidade_id, limite, antes_de)
 
 
@@ -162,6 +176,7 @@ def registrar(
     c: ContainerDep, col: ColaboradorDep, entidade: str, entidade_id: str, corpo: RegistroIn
 ) -> dict[str, Any]:
     col.exigir(modulo_da_entidade(entidade), Nivel.EDITAR)
+    _restrito(c, col, entidade, entidade_id)
     return _servico(c).registrar_no_historico(col, entidade, entidade_id, corpo.tipo, corpo.texto)
 
 
