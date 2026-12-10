@@ -26,7 +26,7 @@ export const MODULOS: InfoModulo[] = [
   { modulo: "projetos", rotulo: "Processos", descricao: "Modelos de trabalho que viram projeto com tarefas", icone: Workflow, para: "/processos", pronto: true, fase: 2 },
   { modulo: "inicio", rotulo: "Atividades", descricao: "O que o time fez, em ordem", icone: Activity, para: "/atividades", pronto: true, fase: 2 },
   { modulo: "assinaturas", rotulo: "Assinaturas", descricao: "Planos, mensalidades e vencimentos", icone: CreditCard, para: "/assinaturas", pronto: false, fase: 3 },
-  { modulo: "financeiro", rotulo: "Financeiro", descricao: "Receitas, despesas e indicadores", icone: Landmark, para: "/financeiro", pronto: false, fase: 3 },
+  { modulo: "financeiro", rotulo: "Financeiro", descricao: "Receitas, despesas e indicadores", icone: Landmark, para: "/financeiro", pronto: true, fase: 3 },
   { modulo: "documentos", rotulo: "Documentos", descricao: "Contratos, propostas e documentação técnica", icone: FileText, para: "/documentos", pronto: false, fase: 4 },
   { modulo: "configuracoes", rotulo: "Configurações", descricao: "Equipe, permissões e auditoria", icone: Settings, para: "/configuracoes", pronto: true, fase: 0 },
 ];

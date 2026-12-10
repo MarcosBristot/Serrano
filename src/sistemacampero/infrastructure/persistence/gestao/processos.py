@@ -106,7 +106,10 @@ class PostgresProcessos:
             return conn.execute(
                 """select h.id, h.entidade, h.entidade_id, h.tipo, h.texto, h.criado_em,
                           h.autor_id, a.nome as autor_nome,
-                          coalesce(t.titulo, p.nome, c.nome, o.titulo, col.nome, reu.titulo)
+                          coalesce(
+                              t.titulo, p.nome, c.nome, o.titulo, col.nome, reu.titulo,
+                              lan.descricao
+                          )
                               as alvo_nome
                    from gestao.historico h
                    left join gestao.colaboradores a on a.id = h.autor_id
@@ -122,6 +125,8 @@ class PostgresProcessos:
                           on h.entidade = 'colaborador' and col.id::text = h.entidade_id
                    left join gestao.reunioes reu
                           on h.entidade = 'reuniao' and reu.id::text = h.entidade_id
+                   left join gestao.lancamentos lan
+                          on h.entidade = 'lancamento' and lan.id::text = h.entidade_id
                    where h.entidade = any(%s)
                      and (%s::uuid is null or h.autor_id = %s)
                      and (%s::text is null or h.entidade = %s)

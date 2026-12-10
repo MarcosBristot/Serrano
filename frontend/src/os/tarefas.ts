@@ -149,11 +149,12 @@ export function linkDaEntidade(entidade: string, id: string): string | null {
     case "oportunidade": return "/comercial";
     case "colaborador": return "/configuracoes";
     case "reuniao": return `/reunioes/${id}`;
+    case "lancamento": return "/financeiro";
     default: return null;
   }
 }
 export const ROTULO_ENTIDADE: Record<string, string> = {
-  tarefa: "Tarefa", projeto: "Projeto", reuniao: "Reunião", conta: "Cliente", oportunidade: "Oportunidade", colaborador: "Equipe",
+  tarefa: "Tarefa", projeto: "Projeto", reuniao: "Reunião", conta: "Cliente", oportunidade: "Oportunidade", colaborador: "Equipe", lancamento: "Financeiro",
 };
 
 // ------------------------------------------------------------------ reuniões

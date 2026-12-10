@@ -197,6 +197,7 @@ def main() -> int:
             *([_a_cada(300, crm.importar_entradas)] if (crm := c.crm) else []),
             # Serrano OS: aviso diário de tarefa vencendo hoje ou atrasada (idempotente por dia).
             *([_a_cada(1800, tarefas.avisar_prazos)] if (tarefas := c.tarefas) else []),
+            *([_a_cada(1800, fin.avisar_vencimentos)] if (fin := c.financeiro) else []),
         ],
     )
     parar = threading.Event()
