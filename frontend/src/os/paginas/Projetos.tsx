@@ -8,6 +8,7 @@ import { Cabecalho, Carregando, Erro, Selo, Vazio } from "../../componentes/ui";
 import { api } from "../../lib/api";
 import { data } from "../../lib/formato";
 import { LinhaDoTempo } from "../componentes";
+import { DocumentosDe } from "./Documentos";
 import { useSessaoOs } from "../sessao";
 import {
   CORES, COR_PROJETO, ROTULO_STATUS_PROJETO,
@@ -179,12 +180,13 @@ function DetalheProjeto() {
         </>}
       />
       {editando && <FormProjeto projeto={p} aoFechar={() => setEditando(false)} />}
-      <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-4">
           {p.descricao && <p className="whitespace-pre-wrap text-sm text-folha-900/70">{p.descricao}</p>}
           <div className="cartao p-4"><Progresso p={p} /></div>
           <NovaTarefaRapida padraoProjeto={p.id} padraoResponsavel={p.responsavel_id ?? ""} />
           {p.tarefas.length === 0 ? <Vazio titulo="Sem tarefas ainda" texto="Crie a primeira no campo acima." /> : <ListaTarefas tarefas={p.tarefas} aoAbrir={abrir} />}
+          <DocumentosDe projetoId={p.id} />
         </div>
         <div className="cartao h-fit p-5">
           <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-folha-900/60">Histórico do projeto</h3>

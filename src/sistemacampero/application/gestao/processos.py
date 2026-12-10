@@ -29,7 +29,7 @@ class RepositorioProcessos(Protocol):
     def vincular_projeto(self, projeto_id: UUID, modelo_id: UUID) -> None: ...
     def atividades(
         self, entidades: list[str], autor_id: UUID | None, entidade: str | None,
-        antes_de: int | None, limite: int,
+        antes_de: int | None, limite: int, leitor_id: UUID | None = None,
     ) -> list[dict[str, Any]]: ...  # fmt: skip
 
 
@@ -162,5 +162,10 @@ class ServicoProcessos:
         if entidade is not None and entidade not in visiveis:
             return []
         return self._repo.atividades(
-            visiveis, autor_id, entidade, antes_de, min(max(limite, 1), 100)
+            visiveis,
+            autor_id,
+            entidade,
+            antes_de,
+            min(max(limite, 1), 100),
+            None if quem.admin else quem.id,
         )

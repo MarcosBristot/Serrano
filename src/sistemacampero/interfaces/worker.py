@@ -198,6 +198,7 @@ def main() -> int:
             # Serrano OS: aviso diário de tarefa vencendo hoje ou atrasada (idempotente por dia).
             *([_a_cada(1800, tarefas.avisar_prazos)] if (tarefas := c.tarefas) else []),
             *([_a_cada(1800, fin.avisar_vencimentos)] if (fin := c.financeiro) else []),
+            *([_a_cada(3600, docs.avisar_validades)] if (docs := c.documentos) else []),
         ],
     )
     parar = threading.Event()
