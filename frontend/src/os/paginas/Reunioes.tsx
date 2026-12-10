@@ -2,7 +2,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, CalendarPlus, Clock, MapPin, Plus, Users, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Link, Route, Routes, useNavigate, useParams } from "react-router-dom";
+import { Link, Route, Routes, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import { Cabecalho, Carregando, Erro, Selo, Vazio } from "../../componentes/ui";
 import { api } from "../../lib/api";
@@ -27,7 +27,8 @@ const dataLonga = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { w
 
 function ListaReunioes() {
   const [minhas, setMinhas] = useState(true);
-  const [nova, setNova] = useState(false);
+  const [params] = useSearchParams();
+  const [nova, setNova] = useState(params.get("nova") === "1");
   const reunioes = useQuery({
     queryKey: ["os", "reunioes", minhas],
     queryFn: () => api<Reuniao[]>("/os/reunioes", { params: { minhas } }),

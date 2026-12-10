@@ -85,3 +85,11 @@ def test_documentos(client: TestClient, admin: Conn, container: Any) -> None:
     assert client.delete(f"{U}/{doc['id']}", headers=bia["h"]).status_code == 403
     assert client.delete(f"{U}/{doc['id']}", headers=joao["h"]).status_code == 204
     assert client.get(f"{U}/{doc['id']}", headers=joao["h"]).status_code == 404
+
+
+def test_hoje_no_fuso_do_time(admin: Conn) -> None:
+    """O banco e o Python concordam sobre "hoje" em Brasília (o servidor roda em UTC)."""
+    from sistemacampero.domain.gestao.tempo import hoje_local
+
+    linha = admin.execute("select gestao.hoje() as d").fetchone()
+    assert linha is not None and linha["d"] == hoje_local()

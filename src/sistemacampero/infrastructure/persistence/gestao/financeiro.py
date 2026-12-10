@@ -91,7 +91,7 @@ class PostgresFinanceiro:
                 filtros.append(cond)
                 params.append(valor)
         if atrasados:
-            filtros.append("l.status = 'pendente' and l.vencimento < current_date")
+            filtros.append("l.status = 'pendente' and l.vencimento < gestao.hoje()")
         if busca:
             filtros.append("(l.descricao ilike %s or c.nome ilike %s)")
             params += [f"%{busca}%", f"%{busca}%"]
@@ -165,7 +165,7 @@ class PostgresFinanceiro:
                     count(*) filter (where tipo = 'despesa') as pagar_qtd,
                     coalesce(sum(valor_centavos) filter (where tipo = 'despesa'), 0)::bigint as pagar
                    from gestao.lancamentos
-                   where status = 'pendente' and vencimento < current_date"""
+                   where status = 'pendente' and vencimento < gestao.hoje()"""
             ).fetchone()
             categorias = conn.execute(
                 """select l.tipo, coalesce(cat.nome, 'Sem categoria') as nome,

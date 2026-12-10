@@ -17,6 +17,7 @@ from sistemacampero.domain.gestao.acesso import (
     Nivel,
 )
 from sistemacampero.domain.gestao.tarefas import Prioridade
+from sistemacampero.domain.gestao.tempo import hoje_local
 
 
 class RepositorioProcessos(Protocol):
@@ -43,7 +44,7 @@ class ServicoProcessos:
         repo: RepositorioProcessos,
         colaboradores: RepositorioColaboradores,
         tarefas: ServicoTarefas,
-        hoje: Callable[[], date] = date.today,
+        hoje: Callable[[], date] = hoje_local,
     ) -> None:
         self._repo = repo
         self._colaboradores = colaboradores

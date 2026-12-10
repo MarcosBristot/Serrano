@@ -60,7 +60,7 @@ function ListaDocumentosPagina() {
   const pasta = (params.get("pasta") as Pasta | null) ?? null;
   const vencendo = params.get("vencendo") === "1";
   const [busca, setBusca] = useState("");
-  const [formulario, setFormulario] = useState<"arquivo" | "pagina" | null>(null);
+  const [formulario, setFormulario] = useState<"arquivo" | "pagina" | null>(params.get("enviar") === "1" && editar ? "arquivo" : null);
   const lista = useQuery({
     queryKey: ["os", "documentos", pasta, vencendo, busca],
     queryFn: () => api<ListaDocumentos>("/os/documentos", { params: { pasta: pasta ?? undefined, vencendo: vencendo || undefined, busca: busca.trim() || undefined } }),

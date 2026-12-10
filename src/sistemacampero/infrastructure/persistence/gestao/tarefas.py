@@ -38,7 +38,7 @@ _PROJETO = """
     (select count(*) from gestao.tarefas t where t.projeto_id = p.id and t.status = 'feito')
         as tarefas_feitas,
     (select count(*) from gestao.tarefas t where t.projeto_id = p.id
-      and t.status not in ('feito', 'cancelada') and t.prazo < current_date) as tarefas_atrasadas
+      and t.status not in ('feito', 'cancelada') and t.prazo < gestao.hoje()) as tarefas_atrasadas
 """
 _DE_PROJETO = """
     from gestao.projetos p
@@ -292,14 +292,14 @@ class PostgresTarefas:
             linha = conn.execute(
                 """select
                     count(*) filter (where responsavel_id = %(eu)s) as minhas_abertas,
-                    count(*) filter (where responsavel_id = %(eu)s and prazo < current_date)
+                    count(*) filter (where responsavel_id = %(eu)s and prazo < gestao.hoje())
                         as minhas_atrasadas,
-                    count(*) filter (where responsavel_id = %(eu)s and prazo = current_date)
+                    count(*) filter (where responsavel_id = %(eu)s and prazo = gestao.hoje())
                         as minhas_hoje,
                     count(*) filter (where criado_por = %(eu)s and responsavel_id <> %(eu)s)
                         as delegadas_abertas,
                     count(*) as time_abertas,
-                    count(*) filter (where prazo < current_date) as time_atrasadas,
+                    count(*) filter (where prazo < gestao.hoje()) as time_atrasadas,
                     count(*) filter (where responsavel_id is null) as sem_responsavel
                    from gestao.tarefas where status not in ('feito', 'cancelada')""",
                 {"eu": colaborador_id},
@@ -309,7 +309,7 @@ class PostgresTarefas:
                           count(t.id) filter (where t.status not in ('feito', 'cancelada'))
                               as abertas,
                           count(t.id) filter (where t.status not in ('feito', 'cancelada')
-                                              and t.prazo < current_date) as atrasadas,
+                                              and t.prazo < gestao.hoje()) as atrasadas,
                           count(t.id) filter (where t.status = 'feito'
                                               and t.concluida_em > now() - interval '7 days')
                               as feitas_7d

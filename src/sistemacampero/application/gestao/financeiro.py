@@ -23,6 +23,7 @@ from sistemacampero.domain.gestao.financeiro import (
     mes_de,
     proximo_vencimento,
 )
+from sistemacampero.domain.gestao.tempo import hoje_local
 
 
 class RepositorioFinanceiro(Protocol):
@@ -64,7 +65,7 @@ class ServicoFinanceiro:
         colaboradores: RepositorioColaboradores,
         historico: RepositorioHistorico,
         notificacoes: RepositorioTarefas,
-        hoje: Callable[[], date] = date.today,
+        hoje: Callable[[], date] = hoje_local,
     ) -> None:
         self._repo = repo
         self._colaboradores = colaboradores
