@@ -34,7 +34,7 @@ export default function Financeiro() {
   const [status, setStatus] = useState<StatusLanc | "">("");
   const [busca, setBusca] = useState("");
   const vencidos = params.get("vencidos") === "1";
-  const [aberto, setAberto] = useState<Lancamento | "novo" | null>(null);
+  const [aberto, setAberto] = useState<Lancamento | "novo" | null>(params.get("novo") === "1" && editar ? "novo" : null);
   const [categoriasAbertas, setCategoriasAbertas] = useState(false);
 
   const mover = (d: number) => {

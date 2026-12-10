@@ -376,7 +376,7 @@ class PostgresCrm:
                       where etapa = 'novo' and responsavel_id is null) as sem_responsavel,
                     (select count(*) from gestao.oportunidades
                       where etapa not in ('ganha', 'perdida')
-                        and previsao_fechamento < current_date) as atrasadas
+                        and previsao_fechamento < gestao.hoje()) as atrasadas
                 """
             ).fetchone()
         return dict(linha or {})

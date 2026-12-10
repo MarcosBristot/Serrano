@@ -13,6 +13,7 @@ from sistemacampero.application.gestao.colaboradores import (
 from sistemacampero.application.gestao.tarefas import RepositorioTarefas, ServicoTarefas
 from sistemacampero.domain.errors import Invalido, NaoEncontrado, Proibido
 from sistemacampero.domain.gestao.acesso import Colaborador, Modulo, Nivel
+from sistemacampero.domain.gestao.tempo import no_fuso
 
 
 class RepositorioReunioes(Protocol):
@@ -26,7 +27,7 @@ class RepositorioReunioes(Protocol):
 
 
 def _quando(inicio: datetime) -> str:
-    return inicio.astimezone().strftime("%d/%m às %H:%M")
+    return no_fuso(inicio).strftime("%d/%m às %H:%M")
 
 
 class ServicoReunioes:

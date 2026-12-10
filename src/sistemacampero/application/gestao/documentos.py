@@ -22,6 +22,7 @@ from sistemacampero.application.gestao.colaboradores import (
 from sistemacampero.application.gestao.tarefas import RepositorioTarefas
 from sistemacampero.domain.errors import Invalido, NaoEncontrado, Proibido
 from sistemacampero.domain.gestao.acesso import Colaborador, Modulo, Nivel
+from sistemacampero.domain.gestao.tempo import hoje_local
 from sistemacampero.domain.ports import Armazenamento
 
 BUCKET = "os-documentos"
@@ -70,7 +71,7 @@ class ServicoDocumentos:
         notificacoes: RepositorioTarefas,
         storage: Armazenamento,
         max_bytes: int = 50 * 1024**2,
-        hoje: Callable[[], date] = date.today,
+        hoje: Callable[[], date] = hoje_local,
     ) -> None:
         self._repo = repo
         self._colaboradores = colaboradores

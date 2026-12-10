@@ -23,6 +23,7 @@ from sistemacampero.domain.gestao.tarefas import (
     pode_ver_tarefa,
     proximo_prazo,
 )
+from sistemacampero.domain.gestao.tempo import hoje_local
 
 
 class RepositorioTarefas(Protocol):
@@ -97,7 +98,7 @@ class ServicoTarefas:
         repo: RepositorioTarefas,
         colaboradores: RepositorioColaboradores,
         historico: RepositorioHistorico,
-        hoje: Callable[[], date] = date.today,
+        hoje: Callable[[], date] = hoje_local,
     ) -> None:
         self._repo = repo
         self._colaboradores = colaboradores
