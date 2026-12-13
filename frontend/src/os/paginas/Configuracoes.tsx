@@ -28,7 +28,7 @@ export default function Configuracoes() {
   ];
   return (
     <>
-      <Cabecalho titulo="Configurações" sub="Quem usa o Serrano OS, o que cada um pode fazer e o registro de alterações." />
+      <Cabecalho titulo="Configurações" sub="Quem usa o Bolicho Serrano, o que cada um pode fazer e o registro de alterações." />
       <div className="mb-6 flex flex-wrap gap-1 rounded-xl border border-white/10 bg-white/5 p-1" role="tablist">
         {abas.map(({ para, rotulo, icone: Icone }) => (
           <NavLink key={para} to={para} className={({ isActive }) => `aba flex items-center gap-2 ${isActive ? "aba-ativa" : ""}`}>

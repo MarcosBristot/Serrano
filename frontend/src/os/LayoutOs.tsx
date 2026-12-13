@@ -2,7 +2,7 @@ import { LogOut, Menu, Search, X } from "lucide-react";
 import { Suspense, useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 
-import { Marca } from "../componentes/Marca";
+import { MarcaBolicho } from "./MarcaBolicho";
 import { Carregando } from "../componentes/ui";
 import { Avisos } from "./Avisos";
 import { Busca, abrirBusca, useAtalhoBusca } from "./Busca";
@@ -20,10 +20,7 @@ function Navegacao({ aoNavegar }: { aoNavegar?: () => void }) {
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-start justify-between px-5 pb-4 pt-6">
-        <div>
-          <Marca tamanho={24} className="text-broto-400" />
-          <div className="mt-1.5 text-[11px] font-medium uppercase tracking-[0.18em] text-folha-900/50">Serrano OS</div>
-        </div>
+        <MarcaBolicho tamanho={22} />
         <div className="hidden lg:block"><Avisos /></div>
       </div>
       <div className="px-3 pb-3">
@@ -83,7 +80,7 @@ function useTituloDaAba() {
   const { pathname } = useLocation();
   useEffect(() => {
     const m = [...MODULOS].sort((a, b) => b.para.length - a.para.length).find((x) => x.para === "/" ? pathname === "/" : pathname.startsWith(x.para));
-    document.title = m && m.para !== "/" ? `${m.rotulo} · Serrano OS` : "Serrano OS";
+    document.title = m && m.para !== "/" ? `${m.rotulo} · Bolicho Serrano` : "Bolicho Serrano";
   }, [pathname]);
 }
 
@@ -113,8 +110,7 @@ export function LayoutOs() {
       )}
       <header className="sticky top-0 z-20 flex items-center gap-2 border-b border-white/10 bg-noite-900/80 px-3 py-2.5 backdrop-blur lg:hidden">
         <button onClick={() => setAberto(true)} className="rounded-lg p-2 text-folha-950" aria-label="Abrir menu"><Menu /></button>
-        <Marca tamanho={18} className="text-broto-400" />
-        <span className="text-xs font-semibold uppercase tracking-[0.18em] text-folha-900/50">OS</span>
+        <MarcaBolicho tamanho={17} compacta />
         <button onClick={() => setBusca(true)} className="ml-auto rounded-lg p-2 text-folha-900/70" aria-label="Buscar"><Search size={20} /></button>
         <Avisos alinhar="direita" />
       </header>

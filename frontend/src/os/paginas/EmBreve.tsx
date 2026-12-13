@@ -7,7 +7,7 @@ export default function EmBreve({ info }: { info: InfoModulo }) {
       <Cabecalho titulo={info.rotulo} sub={info.descricao} />
       <Vazio
         titulo={`Chega na fase ${info.fase}`}
-        texto="Este módulo está no plano de evolução do Serrano OS e entra numa das próximas entregas."
+        texto="Este módulo está no plano de evolução do Bolicho Serrano e entra numa das próximas entregas."
       />
     </>
   );

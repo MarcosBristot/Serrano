@@ -3,7 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { ArrowRight, Lock, LogOut } from "lucide-react";
 import { useState } from "react";
 
-import { Marca } from "../componentes/Marca";
+import { MarcaBolicho } from "./MarcaBolicho";
 import { configuracaoOk, supabase } from "../lib/supabase";
 import { useSessaoOs } from "./sessao";
 
@@ -17,8 +17,8 @@ function Moldura({ children }: { children: React.ReactNode }) {
     <div className="grid min-h-screen place-items-center px-4">
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
-          <Marca tamanho={30} className="text-broto-400" />
-          <div className="mt-2 text-xs font-semibold uppercase tracking-[0.22em] text-folha-900/55">Serrano OS · gestão interna</div>
+          <MarcaBolicho tamanho={30} />
+          <div className="mt-3 text-xs font-semibold uppercase tracking-[0.22em] text-folha-900/55">Gestão interna da equipe</div>
         </div>
         <div className="cartao p-6">{children}</div>
       </div>
@@ -83,7 +83,7 @@ export function SemAcesso({ codigo }: { codigo?: string }) {
   const { sessao, sair } = useSessaoOs();
   const texto =
     codigo === "OS_INATIVO"
-      ? "Seu acesso ao Serrano OS foi desativado. Fale com um administrador."
+      ? "Seu acesso ao Bolicho Serrano foi desativado. Fale com um administrador."
       : codigo === "OS_NAO_COLABORADOR"
         ? "Este login não faz parte da equipe da Serrano. Peça a um administrador para cadastrar o seu e-mail."
         : "Não foi possível falar com o servidor. Tente de novo em instantes.";

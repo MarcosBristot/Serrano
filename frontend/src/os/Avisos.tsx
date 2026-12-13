@@ -32,7 +32,7 @@ export function Avisos({ alinhar = "esquerda" }: { alinhar?: "esquerda" | "direi
 
   const n = avisos.data?.nao_lidas ?? 0;
   useEffect(() => {
-    document.title = n ? `(${n}) Serrano OS` : "Serrano OS";
+    document.title = n ? `(${n}) Bolicho Serrano` : "Bolicho Serrano";
   }, [n]);
 
   return (
