@@ -10,7 +10,7 @@ from uuid import UUID
 from fastapi import APIRouter, File, Form, Response, UploadFile, status
 from pydantic import BaseModel, Field
 
-from sistemacampero.application.gestao.documentos import ServicoDocumentos
+from sistemacampero.application.gestao.documentos import ServicoDocumentos, tipo_do_arquivo
 from sistemacampero.interfaces.api.deps import ColaboradorDep, ContainerDep
 
 router = APIRouter(prefix="/os", tags=["serrano-os"])
@@ -128,12 +128,16 @@ def baixar(
     v, dados = _s(c).arquivo(col, documento_id, versao)
     nome = v["nome_arquivo"]
     ascii_ = nome.encode("ascii", "replace").decode().replace('"', "").replace("?", "_")
-    disp = "inline" if inline else "attachment"
+    # Tipo recalculado pela extensão (vale também para arquivos antigos); só PDF, imagem e
+    # texto abrem na aba, o resto sempre baixa.
+    tipo, abre = tipo_do_arquivo(nome)
+    disp = "inline" if inline and abre else "attachment"
     return Response(
         dados,
-        media_type=v["content_type"],
+        media_type=tipo,
         headers={
             "Content-Disposition": f"{disp}; filename=\"{ascii_}\"; filename*=UTF-8''{quote(nome)}",
+            "Content-Security-Policy": "default-src 'none'; img-src 'self'; sandbox",
             "X-Content-Type-Options": "nosniff",
             "Cache-Control": "private, no-store",
         },

@@ -44,7 +44,7 @@ function ListaReunioes() {
         acoes={<button className="btn-primario" onClick={() => setNova(true)}><CalendarPlus size={16} /> Nova reunião</button>}
       />
       {nova && <FormReuniao aoFechar={() => setNova(false)} />}
-      <div className="mb-4 flex gap-1 rounded-xl border border-white/10 bg-white/5 p-1 sm:w-fit">
+      <div className="mb-4 flex max-w-full shrink-0 gap-1 overflow-x-auto rounded-xl [scrollbar-width:none] border border-white/10 bg-white/5 p-1 [&>*]:shrink-0 [&>*]:whitespace-nowrap sm:w-fit">
         <button onClick={() => setMinhas(true)} className={`aba ${minhas ? "aba-ativa" : ""}`}>Que participo</button>
         <button onClick={() => setMinhas(false)} className={`aba ${!minhas ? "aba-ativa" : ""}`}>Todas</button>
       </div>

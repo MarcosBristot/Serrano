@@ -59,7 +59,7 @@ function ListaProjetos() {
         acoes={pode("projetos", "editar") && <button className="btn-primario" onClick={() => setNovo(true)}><Plus size={16} /> Novo projeto</button>}
       />
       {novo && <FormProjeto aoFechar={() => setNovo(false)} />}
-      <div className="mb-4 flex flex-wrap gap-1 rounded-xl border border-white/10 bg-white/5 p-1 sm:w-fit">
+      <div className="mb-4 flex max-w-full shrink-0 gap-1 overflow-x-auto rounded-xl [scrollbar-width:none] border border-white/10 bg-white/5 p-1 [&>*]:shrink-0 [&>*]:whitespace-nowrap sm:w-fit">
         {(["ativo", "pausado", "concluido", ""] as const).map((s) => (
           <button key={s || "todos"} onClick={() => setStatus(s)} className={`aba ${status === s ? "aba-ativa" : ""}`}>
             {s ? ROTULO_STATUS_PROJETO[s] : "Todos"}

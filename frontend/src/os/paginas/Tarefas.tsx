@@ -77,12 +77,12 @@ export default function Tarefas() {
 
       <div className="mb-4 mt-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex gap-1 rounded-xl border border-white/10 bg-white/5 p-1">
+          <div className="flex max-w-full shrink-0 gap-1 overflow-x-auto rounded-xl [scrollbar-width:none] border border-white/10 bg-white/5 p-1 [&>*]:shrink-0 [&>*]:whitespace-nowrap">
             {abas.map((a) => (
               <button key={a.id} onClick={() => setEscopo(a.id)} className={`aba ${escopo === a.id ? "aba-ativa" : ""}`}>{a.rotulo}</button>
             ))}
           </div>
-          <div className="flex gap-1 rounded-xl border border-white/10 bg-white/5 p-1">
+          <div className="flex max-w-full shrink-0 gap-1 overflow-x-auto rounded-xl [scrollbar-width:none] border border-white/10 bg-white/5 p-1 [&>*]:shrink-0 [&>*]:whitespace-nowrap">
             <button onClick={() => setModo("lista")} className={`aba flex items-center gap-1.5 ${modo === "lista" ? "aba-ativa" : ""}`} title="Lista por prazo"><List size={15} /> Lista</button>
             <button onClick={() => setModo("quadro")} className={`aba flex items-center gap-1.5 ${modo === "quadro" ? "aba-ativa" : ""}`} title="Quadro por status"><Columns3 size={15} /> Quadro</button>
           </div>

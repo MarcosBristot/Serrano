@@ -155,13 +155,25 @@ export async function enviarFormulario<T>(caminho: string, form: FormData, aoPro
   return xhrComProgresso<T>("POST", comParams(caminho), form, (n) => aoProgredir(total ? Math.min(1, n / total) : 1));
 }
 
+const TIPOS_NA_ABA = /^(application\/pdf|image\/(png|jpeg|gif|webp)|text\/plain)(;|$)/;
+
 /** Abre um arquivo autenticado numa nova aba (PDF, imagem). Se o navegador bloquear a aba, baixa. */
 export async function abrirArquivo(caminho: string, params: Params, nome: string): Promise<void> {
   const janela = window.open("", "_blank");
   try {
     const resp = await fetch(comParams(caminho, params), { headers: await cabecalhos() });
     if (!resp.ok) throw await erroDe(resp);
-    const url = URL.createObjectURL(await resp.blob());
+    const blob = await resp.blob();
+    // Só PDF, imagem e texto abrem na aba; qualquer outro tipo baixa (um HTML aberto aqui
+    // rodaria com a sessão de quem abriu).
+    if (!TIPOS_NA_ABA.test(blob.type)) {
+      janela?.close();
+      const url = URL.createObjectURL(new Blob([blob], { type: "application/octet-stream" }));
+      Object.assign(document.createElement("a"), { href: url, download: nome }).click();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      return;
+    }
+    const url = URL.createObjectURL(blob);
     if (janela) janela.location.href = url;
     else Object.assign(document.createElement("a"), { href: url, download: nome }).click();
     setTimeout(() => URL.revokeObjectURL(url), 60_000);

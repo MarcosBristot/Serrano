@@ -84,7 +84,7 @@ export default function Financeiro() {
       </div>
 
       {resumo.error ? <Erro erro={resumo.error} /> : (
-        <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           <Kpi rotulo="Receitas do mês" valor={r ? brl(r.receitas) : "…"} icone={ArrowUpCircle}
             detalhe={r && `${brl(r.recebido)} recebido`} />
           <Kpi rotulo="Despesas do mês" valor={r ? brl(r.despesas) : "…"} icone={ArrowDownCircle} tom="rosa"
@@ -108,7 +108,7 @@ export default function Financeiro() {
       )}
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <div className="flex gap-1 rounded-xl border border-white/10 bg-white/5 p-1">
+        <div className="flex max-w-full shrink-0 gap-1 overflow-x-auto rounded-xl [scrollbar-width:none] border border-white/10 bg-white/5 p-1 [&>*]:shrink-0 [&>*]:whitespace-nowrap">
           {([["", "Tudo"], ["receita", "Receitas"], ["despesa", "Despesas"]] as const).map(([v, t]) => (
             <button key={v} onClick={() => setTipo(v)} className={`aba ${tipo === v ? "aba-ativa" : ""}`}>{t}</button>
           ))}
@@ -369,7 +369,7 @@ function FormLancamento({ lancamento, editar, aoFechar }: { lancamento?: Lancame
         <button type="button" onClick={aoFechar} aria-label="Fechar" className="text-folha-900/60 hover:text-folha-950"><X size={18} /></button>
       </div>
       {!lancamento && (
-        <div className="flex gap-1 rounded-xl border border-white/10 bg-white/5 p-1 sm:w-fit">
+        <div className="flex max-w-full shrink-0 gap-1 overflow-x-auto rounded-xl [scrollbar-width:none] border border-white/10 bg-white/5 p-1 [&>*]:shrink-0 [&>*]:whitespace-nowrap sm:w-fit">
           {(["despesa", "receita"] as const).map((t) => (
             <button type="button" key={t} onClick={() => setF({ ...f, tipo: t, categoria_id: "" })} className={`aba ${f.tipo === t ? "aba-ativa" : ""}`}>
               {t === "despesa" ? "Despesa (a pagar)" : "Receita (a receber)"}

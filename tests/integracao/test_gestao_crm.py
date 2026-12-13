@@ -148,7 +148,28 @@ def test_leads_do_site_e_pedidos_do_app_entram_sozinhos(
     assert ficha["origem"] == "site" and ficha["pessoas"][0]["nome"] == "Pedro"
     assert ficha["oportunidades"][0]["titulo"] == "Contato pelo site"
     hist = client.get(f"/api/v1/os/historico/conta/{ficha['id']}", headers=vendas).json()
-    assert "Quero uma demonstração" in hist[0]["texto"]
+    assert any("Quero uma demonstração" in h["texto"] for h in hist)
+    # o lead chega com dono, tarefa de responder em 24 h e aviso para quem atende
+    assert ficha["responsavel_id"] is not None
+    assert ficha["oportunidades"][0]["responsavel_id"] == ficha["responsavel_id"]
+    assert hist[0]["texto"].startswith("Lead encaminhado para ")
+    tarefa = admin.execute(
+        "select responsavel_id, prioridade, etiquetas, prazo - gestao.hoje() as dias"
+        " from gestao.tarefas where conta_id = %s",
+        (ficha["id"],),
+    ).fetchone()
+    assert tarefa is not None and str(tarefa["responsavel_id"]) == ficha["responsavel_id"]
+    assert (
+        tarefa["prioridade"] == "alta" and tarefa["etiquetas"] == ["lead"] and tarefa["dias"] == 1
+    )
+    aviso = admin.execute(
+        "select texto from gestao.notificacoes where colaborador_id = %s and tipo = 'lead_novo'"
+        " order by id desc limit 1",
+        (ficha["responsavel_id"],),
+    ).fetchone()
+    assert (
+        aviso is not None and "Fazenda Pinhal" not in aviso["texto"] and "Pedro" in aviso["texto"]
+    )
 
     orgs = client.get("/api/v1/os/produto/organizacoes", headers=vendas).json()
     minha = next(o for o in orgs if o["organizacao_id"] == str(org["id"]))

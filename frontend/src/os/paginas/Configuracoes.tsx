@@ -29,7 +29,7 @@ export default function Configuracoes() {
   return (
     <>
       <Cabecalho titulo="Configurações" sub="Quem usa o Bolicho Serrano, o que cada um pode fazer e o registro de alterações." />
-      <div className="mb-6 flex flex-wrap gap-1 rounded-xl border border-white/10 bg-white/5 p-1" role="tablist">
+      <div className="mb-6 flex max-w-full shrink-0 gap-1 overflow-x-auto rounded-xl [scrollbar-width:none] border border-white/10 bg-white/5 p-1 [&>*]:shrink-0 [&>*]:whitespace-nowrap" role="tablist">
         {abas.map(({ para, rotulo, icone: Icone }) => (
           <NavLink key={para} to={para} className={({ isActive }) => `aba flex items-center gap-2 ${isActive ? "aba-ativa" : ""}`}>
             <Icone size={15} /> {rotulo}

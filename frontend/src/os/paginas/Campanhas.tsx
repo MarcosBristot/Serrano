@@ -49,7 +49,7 @@ export default function Campanhas() {
       <GeradorDeLink />
 
       <div className="mb-5 flex flex-wrap items-center gap-2">
-        <div className="flex gap-1 rounded-xl border border-white/10 bg-white/5 p-1">
+        <div className="flex max-w-full shrink-0 gap-1 overflow-x-auto rounded-xl [scrollbar-width:none] border border-white/10 bg-white/5 p-1 [&>*]:shrink-0 [&>*]:whitespace-nowrap">
           {[7, 30, 90].map((d) => (
             <button key={d} onClick={() => setDias(d)} className={`aba ${dias === d ? "aba-ativa" : ""}`}>{d} dias</button>
           ))}
@@ -59,7 +59,7 @@ export default function Campanhas() {
 
       {painel.isLoading ? <Carregando /> : painel.error || !p ? <Erro erro={painel.error} /> : (
         <>
-          <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             <Kpi rotulo="Visitantes" valor={p.visitantes.toLocaleString("pt-BR")} icone={Users}
               detalhe={`${p.visitas.toLocaleString("pt-BR")} páginas vistas`} />
             <Kpi rotulo="Pelo celular" valor={pct(p.celular, p.visitas)} icone={Smartphone} tom="ceu" detalhe="das páginas vistas" />

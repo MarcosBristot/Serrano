@@ -29,16 +29,16 @@ export function Kpi({
   rotulo: string; valor: string; unidade?: string; icone: LucideIcon; tom?: keyof typeof TONS; detalhe?: ReactNode;
 }) {
   return (
-    <div className="cartao p-5">
-      <div className="flex items-start justify-between">
-        <span className="text-xs font-semibold uppercase tracking-wide text-folha-900/55">{rotulo}</span>
-        <span className={`rounded-xl p-2 ${TONS[tom]}`}><Icone size={18} /></span>
+    <div className="cartao min-w-0 p-3.5 sm:p-5">
+      <div className="flex items-start justify-between gap-2">
+        <span className="text-[11px] font-semibold uppercase tracking-wide text-folha-900/55 sm:text-xs">{rotulo}</span>
+        <span className={`shrink-0 rounded-xl p-1.5 sm:p-2 ${TONS[tom]}`}><Icone className="h-4 w-4 sm:h-[18px] sm:w-[18px]" /></span>
       </div>
-      <div className="mt-3 flex items-baseline gap-1.5">
-        <span className="font-display text-3xl font-extrabold text-folha-950">{valor}</span>
-        {unidade && <span className="text-sm font-medium text-folha-900/50">{unidade}</span>}
+      <div className="mt-2 flex flex-wrap items-baseline gap-x-1.5 sm:mt-3">
+        <span className="font-display text-lg font-extrabold text-folha-950 sm:text-3xl">{valor}</span>
+        {unidade && <span className="text-xs font-medium text-folha-900/50 sm:text-sm">{unidade}</span>}
       </div>
-      {detalhe && <div className="mt-2 text-xs text-folha-900/55">{detalhe}</div>}
+      {detalhe && <div className="mt-1.5 text-[11px] text-folha-900/55 sm:mt-2 sm:text-xs">{detalhe}</div>}
     </div>
   );
 }

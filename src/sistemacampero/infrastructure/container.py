@@ -256,7 +256,7 @@ def construir(settings: Settings, storage: Armazenamento | None = None) -> Conta
         espelho_usuarios=EspelhoDeUsuarios(db) if settings.hospedagem == "casa" else None,
         repo_colaboradores=repo_colaboradores,
         colaboradores=ServicoColaboradores(repo_colaboradores, historico_os),
-        crm=ServicoCrm(PostgresCrm(db), repo_colaboradores, historico_os),
+        crm=ServicoCrm(PostgresCrm(db), repo_colaboradores, historico_os, repo_tarefas_os),
         tarefas=tarefas_os,
         processos=ServicoProcessos(PostgresProcessos(db), repo_colaboradores, tarefas_os),
         reunioes=ServicoReunioes(

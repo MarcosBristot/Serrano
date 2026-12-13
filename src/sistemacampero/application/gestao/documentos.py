@@ -34,6 +34,31 @@ PASTAS = (
 AVISO_VALIDADE_DIAS = 30
 _EXT = re.compile(r"\.([A-Za-z0-9]{1,10})$")
 
+# O tipo do arquivo vem da extensão, nunca do que o navegador declarou: um .html ou .svg
+# aberto na aba do Bolicho rodaria código com a sessão de quem abriu.
+TIPOS_POR_EXTENSAO = {
+    "pdf": "application/pdf", "png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg",
+    "gif": "image/gif", "webp": "image/webp", "txt": "text/plain; charset=utf-8",
+    "csv": "text/csv; charset=utf-8", "doc": "application/msword",
+    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "xls": "application/vnd.ms-excel",
+    "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "ppt": "application/vnd.ms-powerpoint",
+    "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    "odt": "application/vnd.oasis.opendocument.text",
+    "ods": "application/vnd.oasis.opendocument.spreadsheet",
+    "zip": "application/zip", "kml": "application/vnd.google-earth.kml+xml",
+    "kmz": "application/vnd.google-earth.kmz", "shp": "application/octet-stream",
+}  # fmt: skip
+ABRE_NO_NAVEGADOR = {"pdf", "png", "jpg", "jpeg", "gif", "webp", "txt"}
+
+
+def tipo_do_arquivo(nome: str) -> tuple[str, bool]:
+    """(content-type seguro, pode abrir na aba)."""
+    ext = _EXT.search(nome or "")
+    chave = ext.group(1).lower() if ext else ""
+    return TIPOS_POR_EXTENSAO.get(chave, "application/octet-stream"), chave in ABRE_NO_NAVEGADOR
+
 
 class RepositorioDocumentos(Protocol):
     def listar(
@@ -137,15 +162,14 @@ class ServicoDocumentos:
             if tamanho == 0:
                 raise Invalido("O arquivo está vazio.", codigo="OS_ARQUIVO_VAZIO")
             sha = h.hexdigest()
+            content_type, _ = tipo_do_arquivo(nome)
             ext = _EXT.search(nome)
             caminho = f"docs/{sha}{'.' + ext.group(1).lower() if ext else ''}"
             if not self._storage.existe(BUCKET, caminho):
                 tmp.seek(0)
-                self._storage.gravar(
-                    BUCKET, caminho, cast(BinaryIO, tmp), content_type or "application/octet-stream"
-                )
+                self._storage.gravar(BUCKET, caminho, cast(BinaryIO, tmp), content_type)
         return {
-            "nome_arquivo": nome, "content_type": content_type or "application/octet-stream",
+            "nome_arquivo": nome, "content_type": content_type,
             "tamanho": tamanho, "sha256": sha, "caminho": caminho,
         }  # fmt: skip
 

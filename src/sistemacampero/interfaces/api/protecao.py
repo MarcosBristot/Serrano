@@ -45,6 +45,19 @@ class Balde:
             return (1 - fichas) / self.taxa
 
 
+def ip_real(scope: Scope) -> None:
+    """Atrás do Cloudflare, o IP do visitante vem em ``CF-Connecting-IP``, que o Cloudflare
+    sempre reescreve. O ``X-Forwarded-For`` não serve: o primeiro endereço dele é o que o
+    próprio visitante mandou, e trocar de IP a cada envio burlaria o limite do formulário."""
+    for nome, valor in scope.get("headers") or []:
+        if nome == b"cf-connecting-ip":
+            ip = valor.decode("latin-1").strip()
+            if ip and len(ip) <= 45:
+                porta = (scope.get("client") or ("", 0))[1]
+                scope["client"] = (ip, porta)
+            return
+
+
 def _chave_cliente(scope: Scope) -> str:
     cab = dict(scope.get("headers") or [])
     credencial = cab.get(b"authorization") or cab.get(b"x-api-key")
@@ -73,6 +86,7 @@ class ProtecaoMiddleware:
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
+        ip_real(scope)
         caminho = str(scope["path"])
         if not caminho.startswith(SEM_LIMITE):
             chave = _chave_cliente(scope)
