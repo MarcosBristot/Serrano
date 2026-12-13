@@ -199,6 +199,9 @@ def main() -> int:
             *([_a_cada(1800, tarefas.avisar_prazos)] if (tarefas := c.tarefas) else []),
             *([_a_cada(1800, fin.avisar_vencimentos)] if (fin := c.financeiro) else []),
             *([_a_cada(3600, docs.avisar_validades)] if (docs := c.documentos) else []),
+            # Serrano OS: cobranças das assinaturas entram no financeiro; avisos de renovação.
+            *([_a_cada(3600, ass.gerar_cobrancas)] if (ass := c.assinaturas) else []),
+            *([_a_cada(3600, ass.avisar)] if (ass := c.assinaturas) else []),
         ],
     )
     parar = threading.Event()

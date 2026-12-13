@@ -9,12 +9,14 @@ import { Link, Route, Routes, useNavigate, useParams } from "react-router-dom";
 import { Cabecalho, Carregando, Erro, Selo, Vazio } from "../../componentes/ui";
 import { api } from "../../lib/api";
 import { data, haQuanto } from "../../lib/formato";
+import { ROTULO_STATUS_ASS, SUFIXO_CICLO, TOM_STATUS_ASS, type Assinatura } from "../assinaturas";
 import { LinhaDoTempo } from "../componentes";
 import {
   ESTAGIOS, ORIGENS, ROTULO_ESTAGIO, ROTULO_ETAPA, ROTULO_ORIGEM_CRM, TOM_ESTAGIO, numOuNulo, reais,
   type Conta, type Estagio, type Ficha, type OrgProduto, type Pessoa,
 } from "../crm";
 import { useResponsaveis } from "../consultas";
+import { brl } from "../financeiro";
 import { useSessaoOs } from "../sessao";
 import { DocumentosDe } from "./Documentos";
 import { TarefasDaConta } from "./Tarefas";
@@ -172,6 +174,7 @@ function FichaConta() {
           {pode("comercial") && <OportunidadesDaConta conta={c} />}
           <TarefasDaConta contaId={c.id} />
           <DocumentosDe contaId={c.id} />
+          {pode("assinaturas") && <AssinaturasDaConta contaId={c.id} />}
           <ProdutoDaConta conta={c} editar={editar} />
         </div>
         <div className="cartao h-fit p-5">
@@ -180,6 +183,42 @@ function FichaConta() {
         </div>
       </div>
     </>
+  );
+}
+
+function AssinaturasDaConta({ contaId }: { contaId: string }) {
+  const { pode } = useSessaoOs();
+  const lista = useQuery({
+    queryKey: ["os", "assinaturas", "conta", contaId],
+    queryFn: () => api<Assinatura[]>("/os/assinaturas", { params: { conta_id: contaId } }),
+  });
+  const itens = lista.data ?? [];
+  return (
+    <div className="cartao p-5">
+      <div className="mb-3 flex items-center justify-between">
+        <h3 className="text-sm font-bold uppercase tracking-wide text-folha-900/60">Assinatura</h3>
+        {pode("assinaturas", "editar") && (
+          <Link to={`/assinaturas?nova=1&conta=${contaId}`} className="btn-secundario !py-1"><Plus size={14} /> Nova</Link>
+        )}
+      </div>
+      {lista.isLoading ? <Carregando /> : itens.length === 0 ? (
+        <p className="text-sm text-folha-900/55">Sem assinatura cadastrada.</p>
+      ) : (
+        <ul className="space-y-2">
+          {itens.map((a) => (
+            <li key={a.id}>
+              <Link to={`/assinaturas?a=${a.id}`} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 px-3 py-2 text-sm hover:bg-white/5">
+                <span className="font-semibold">{a.plano} <span className="font-normal text-folha-900/60">· {brl(a.valor_centavos)}{SUFIXO_CICLO[a.ciclo]}</span></span>
+                <span className="flex gap-1">
+                  <Selo tom={TOM_STATUS_ASS[a.status]}>{ROTULO_STATUS_ASS[a.status]}</Selo>
+                  {a.cobrancas_atrasadas > 0 && <Selo tom="alto">{brl(a.valor_atrasado)} atrasado</Selo>}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 
