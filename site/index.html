@@ -2,8 +2,8 @@
 <html lang="pt-BR">
   <head>
 <!-- @parte:cabeca -->
-    <title>Serrano · Telemetria e custo por hectare das máquinas agrícolas</title>
-    <meta name="description" content="A Serrano lê o pendrive do monitor da máquina e mostra diesel, horas, área, L/ha e R$/ha por máquina e por talhão, com alertas de ociosidade. Sem instalar nada na cabine." />
+    <title>Serrano · Quanto suas máquinas gastam em cada lavoura</title>
+    <meta name="description" content="Envie o pendrive do monitor do trator e veja, em cerca de 1 minuto, quanto cada máquina gastou de diesel, horas e dinheiro em cada lavoura. 30 dias grátis, sem cartão e sem instalar nada." />
   </head>
   <body class="inicio">
     <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -16,11 +16,11 @@
       <button class="menu-botao" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
       <nav class="menu" id="menu" aria-label="Seções da página">
         <ul>
-          <li><a href="#problema">O problema</a></li>
           <li><a href="#como-funciona">Como funciona</a></li>
-          <li><a href="#integracoes">Integrações</a></li>
-          <li><a href="#recursos">Recursos</a></li>
-          <li><a href="#planos">Planos</a></li>
+          <li><a href="#recursos">O que você vê</a></li>
+          <li><a href="#planos">Preço</a></li>
+          <li><a href="#duvidas">Dúvidas</a></li>
+          <li><a href="#contato">Contato</a></li>
           <li class="so-celular"><a data-app href="http://localhost:5173">Entrar no painel</a></li>
         </ul>
       </nav>
@@ -34,20 +34,20 @@
       <!-- ====================================================== herói -->
       <section id="inicio" class="heroi" aria-labelledby="titulo-inicio">
         <div class="heroi-texto">
-          <p class="selo revela"><i aria-hidden="true"></i> Telemetria agrícola sem instalar nada na cabine</p>
-          <h1 id="titulo-inicio" class="revela">Saiba quanto cada hectare <em>realmente custa.</em></h1>
+          <p class="selo revela"><i aria-hidden="true"></i> Sem instalar nada no trator</p>
+          <h1 id="titulo-inicio" class="revela">Saiba quanto cada máquina <em>gasta em cada lavoura.</em></h1>
           <p class="lead revela">
-            A Serrano lê o pendrive do monitor da máquina e mostra diesel, horas, área, L/ha e R$/ha por máquina e
-            por talhão, com alertas de ociosidade e de consumo fora do padrão.
+            Você envia o pendrive do monitor e a Serrano mostra quanto cada máquina gastou de diesel, de horas e de
+            dinheiro por hectare, talhão por talhão. E avisa quando a máquina ficou ligada parada ou gastou além da conta.
           </p>
           <div class="botoes revela">
-            <a class="botao lima grande" data-app-cadastro href="http://localhost:5173/?cadastro">Criar conta grátis <span aria-hidden="true">→</span></a>
-            <a class="botao contorno grande" href="#contato">Agendar demonstração</a>
+            <a class="botao lima grande" data-app-cadastro href="http://localhost:5173/?cadastro">Testar 30 dias grátis <span aria-hidden="true">→</span></a>
+            <a class="botao contorno grande" href="#contato">Quero que me mostrem</a>
           </div>
           <ul class="provas revela" aria-label="Destaques">
-            <li><b>~1 min</b> para processar um pendrive de 45 MB</li>
-            <li><b>0</b> equipamento instalado na máquina</li>
-            <li><b>R$/ha</b> por talhão, máquina e safra</li>
+            <li><b>2 min</b> para criar a conta, sem cartão</li>
+            <li><b>~1 min</b> para ver o resultado do pendrive</li>
+            <li><b>Nada</b> para instalar na máquina</li>
           </ul>
         </div>
 
@@ -62,7 +62,7 @@
             <div class="kpis">
               <div><small>Área</small><b>36,55</b><span>ha</span></div>
               <div><small>Diesel</small><b>155,8</b><span>L</span></div>
-              <div><small>Consumo</small><b>4,26</b><span>L/ha</span></div>
+              <div><small>Diesel/ha</small><b>4,26</b><span>L/ha</span></div>
               <div class="destaque"><small>Custo</small><b>28,10</b><span>R$/ha</span></div>
             </div>
             <div class="mapa">
@@ -70,13 +70,13 @@
               <div class="mapa-legenda"><span>L/ha</span><span>3,2</span><i></i><span>5,4</span></div>
             </div>
             <div class="grafico">
-              <small>L/ha por hora de trabalho</small>
+              <small>Diesel por hectare ao longo do dia</small>
               <svg viewBox="0 0 300 60" preserveAspectRatio="none"><path id="linha-grafico" d="" /><path id="area-grafico" d="" /></svg>
             </div>
           </div>
           <div class="flutua alerta" aria-hidden="true">
             <b>⚠ Ociosidade</b>
-            <span>Motor ligado e parado por 47 min · ~9 L sem produzir</span>
+            <span>Ficou ligado parado 47 min · ~9 L de diesel jogados fora</span>
           </div>
           <div class="flutua economia" aria-hidden="true">
             <small>Horas de motor</small><b>8,95 h</b>
@@ -86,45 +86,45 @@
       </section>
 
       <div class="faixa" aria-label="Compatibilidade">
-        <span>Lê os arquivos de</span>
+        <span>Funciona com o monitor que você já tem</span>
         <ul>
           <li>John Deere Gen4 (.jdl)</li>
           <li>John Deere GS3</li>
           <li>ISOBUS · ISOXML</li>
-          <li>Contornos em shapefile</li>
+          <li>Mapa dos talhões (shapefile)</li>
         </ul>
       </div>
 
       <!-- ====================================================== problema -->
       <section id="problema" class="secao" aria-labelledby="titulo-problema">
         <div class="cabeca-secao">
-          <p class="sobretitulo revela">O problema</p>
-          <h2 id="titulo-problema" class="revela">O dado já existe. <em>Só não chega até a decisão.</em></h2>
+          <p class="sobretitulo revela">Por que isso importa</p>
+          <h2 id="titulo-problema" class="revela">A máquina já anota tudo. <em>Falta alguém ler.</em></h2>
           <p class="revela">
-            O monitor da máquina grava cada metro trabalhado. Mas, sem tempo para abrir esses arquivos, a gestão
-            fica na média da safra e o prejuízo passa despercebido.
+            O monitor grava cada metro que a máquina trabalha. Como ninguém tem tempo de abrir esses arquivos, a conta
+            fica na média da safra e o prejuízo passa sem ninguém ver.
           </p>
         </div>
         <div class="grade quatro">
           <article class="cartao revela">
             <span class="icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h14M15 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3M8 7h4" /></svg></span>
             <h3>Diesel sem rastro</h3>
-            <p>Você sabe quanto comprou, mas não onde nem como foi gasto. O consumo de cada talhão some na média.</p>
+            <p>Você sabe quanto diesel comprou, mas não em qual lavoura ele foi gasto.</p>
           </article>
           <article class="cartao revela">
             <span class="icone" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2.5M9 2h6" /></svg></span>
-            <h3>Ociosidade invisível</h3>
-            <p>Motor ligado com a máquina parada queima diesel e hora de motor sem produzir nada, e ninguém vê.</p>
+            <h3>Máquina ligada parada</h3>
+            <p>Queima diesel e hora de motor sem produzir nada. E ninguém fica sabendo.</p>
           </article>
           <article class="cartao revela">
             <span class="icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6v5H9zM7 8h10v11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2zM10 5h1M13 5h1" /></svg></span>
             <h3>Pendrive na gaveta</h3>
-            <p>Os arquivos do monitor ficam esquecidos ou viram uma planilha que ninguém tem tempo de atualizar.</p>
+            <p>Os arquivos ficam esquecidos ou viram uma planilha que ninguém atualiza.</p>
           </article>
           <article class="cartao revela">
             <span class="icone" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /><path d="M10 6.5h3.5a1 1 0 0 1 1 1V10M14 17.5h-3.5a1 1 0 0 1-1-1V14M17 4l3 3M20 4l-3 3" /></svg></span>
-            <h3>Cada marca, um sistema</h3>
-            <p>Frota mista vira uma coleção de softwares que não conversam. O dado existe, mas espalhado.</p>
+            <h3>Cada marca, um programa</h3>
+            <p>Quem tem trator de mais de uma marca precisa abrir vários programas que não se conversam.</p>
           </article>
         </div>
       </section>
@@ -133,20 +133,19 @@
       <section id="integracoes" class="secao" aria-labelledby="titulo-integracoes">
         <div class="integracoes-grade">
           <div>
-            <p class="sobretitulo revela">O diferencial</p>
-            <h2 id="titulo-integracoes" class="revela">Todas as marcas, <em>um painel só.</em></h2>
+            <p class="sobretitulo revela">Qualquer marca</p>
+            <h2 id="titulo-integracoes" class="revela">Todas as máquinas <em>numa tela só.</em></h2>
             <p class="revela">
-              Trator John Deere, colheitadeira com GreenStar, pulverizador ISOBUS. Cada um grava numa língua e os
-              sistemas das marcas não conversam entre si. A Serrano lê todos, traduz para os mesmos números e
-              devolve para onde você precisa.
+              Trator John Deere, colheitadeira com GreenStar, pulverizador ISOBUS: cada um grava de um jeito. A Serrano
+              lê todos e mostra tudo com os mesmos números, para você comparar uma máquina com a outra.
             </p>
             <ul class="vantagens revela">
-              <li><b>Sem trocar de monitor</b> nem instalar equipamento: usa o que a máquina já grava.</li>
-              <li><b>Frota mista comparável</b>: horas, diesel, L/ha e R$/ha na mesma régua para todas.</li>
-              <li><b>Os dados são seus</b>: saem em planilha, por e-mail, webhook ou API para o seu ERP.</li>
+              <li><b>Não troca o monitor</b> nem coloca nada na cabine: usa o pendrive que você já tira hoje.</li>
+              <li><b>Compara as máquinas</b>: horas, diesel e custo por hectare na mesma conta para todas.</li>
+              <li><b>Os dados são seus</b>: baixe em planilha quando quiser, para o escritório ou o contador.</li>
             </ul>
           </div>
-          <figure class="hub revela" aria-label="Fontes de dados de várias marcas entram na Serrano e saem para planilha, e-mail e API.">
+          <figure class="hub revela" aria-label="Arquivos de várias marcas entram na Serrano e saem em painel, planilha e resumo por e-mail.">
             <div class="hub-coluna entrada" aria-hidden="true">
               <span class="ativo">John Deere Gen4</span>
               <span class="ativo">GreenStar 3</span>
@@ -158,13 +157,13 @@
             <div class="hub-centro" aria-hidden="true">
               <svg viewBox="0 0 64 44"><path d="M3 41 17 15l10 17L39 7l22 34" /></svg>
               <b>Serrano</b>
-              <small>traduz, limpa e calcula</small>
+              <small>lê, confere e faz a conta</small>
             </div>
             <div class="hub-coluna saida" aria-hidden="true">
               <span class="ativo">Painel e mapa</span>
-              <span class="ativo">Planilha · ERP</span>
-              <span class="ativo">E-mail · Webhook</span>
-              <span class="ativo">API REST</span>
+              <span class="ativo">Planilha</span>
+              <span class="ativo">Resumo no e-mail</span>
+              <span class="ativo">Sistema de gestão</span>
             </div>
           </figure>
         </div>
@@ -174,37 +173,48 @@
       <section id="como-funciona" class="secao clara" aria-labelledby="titulo-como">
         <div class="cabeca-secao">
           <p class="sobretitulo revela">Como funciona</p>
-          <h2 id="titulo-como" class="revela">Do pendrive ao custo por hectare <em>em três passos.</em></h2>
+          <h2 id="titulo-como" class="revela">O que acontece <em>depois que você entra.</em></h2>
+          <p class="revela">Sem visita técnica, sem contrato para começar. Você faz tudo sozinho em poucos minutos.</p>
         </div>
-        <ol class="passos">
+        <ol class="passos quatro">
           <li class="revela">
-            <span class="numero">01</span>
-            <h3>Tire o pendrive do monitor</h3>
-            <p>Do jeito que já é feito hoje. Sem chip, sem antena e sem equipamento novo na cabine.</p>
+            <span class="numero">1</span>
+            <small class="tempo">2 minutos</small>
+            <h3>Crie a conta</h3>
+            <p>Nome, e-mail e o nome da fazenda. Não pede cartão.</p>
           </li>
           <li class="revela">
-            <span class="numero">02</span>
-            <h3>Arraste para a Serrano</h3>
-            <p>O <code>.zip</code> ou a pasta inteira. A Serrano reconhece o formato, a máquina e cada operação, e ignora o que já foi enviado.</p>
+            <span class="numero">2</span>
+            <small class="tempo">quando a máquina voltar</small>
+            <h3>Envie o pendrive</h3>
+            <p>Tire o pendrive do monitor como já faz hoje, compacte em <code>.zip</code> e arraste para o painel. Pode mandar o pendrive inteiro.</p>
           </li>
           <li class="revela">
-            <span class="numero">03</span>
+            <span class="numero">3</span>
+            <small class="tempo">cerca de 1 minuto</small>
             <h3>Veja o resultado</h3>
-            <p>Em cerca de um minuto: horas, diesel, área, L/ha e R$/ha por máquina e por talhão, no mapa.</p>
+            <p>A Serrano reconhece cada máquina sozinha e mostra horas, diesel, área e custo por hectare de cada talhão, no mapa.</p>
+          </li>
+          <li class="revela">
+            <span class="numero">4</span>
+            <small class="tempo">30 dias</small>
+            <h3>Decida se continua</h3>
+            <p>Tudo liberado no teste. No fim, você escolhe um plano ou para. Se não contratar, nada é cobrado e o que você enviou continua lá para ver.</p>
           </li>
         </ol>
+        <p class="ajuda-passos revela">Travou em algum passo? <a href="#contato">Fale com a gente</a> e alguém da equipe ajuda.</p>
       </section>
 
       <!-- ====================================================== recursos -->
       <section id="recursos" class="secao" aria-labelledby="titulo-recursos">
         <div class="cabeca-secao">
-          <p class="sobretitulo revela">O que você enxerga</p>
-          <h2 id="titulo-recursos" class="revela">Telemetria que vira <em>decisão de campo.</em></h2>
+          <p class="sobretitulo revela">O que você vê</p>
+          <h2 id="titulo-recursos" class="revela">Números claros para <em>decidir na lavoura.</em></h2>
         </div>
         <div class="bento">
           <article class="cartao largo revela">
             <h3>Custo por hectare</h3>
-            <p>L/ha e R$/ha de cada talhão, máquina e operação. Saiba onde a lavoura dá lucro e onde ela come margem.</p>
+            <p>Litros e reais gastos por hectare em cada talhão, máquina e serviço. Veja onde a lavoura dá lucro e onde come o dinheiro.</p>
             <div class="barras" aria-hidden="true">
               <p class="barras-titulo"><span>R$/ha por talhão · plantio</span><span>exemplo</span></p>
               <div style="--v: 0.62"><span>Serra 1</span><i></i><b>R$ 24,80</b></div>
@@ -214,29 +224,29 @@
             </div>
           </article>
           <article class="cartao revela">
-            <h3>Mapa de calor do consumo</h3>
-            <p>O L/ha aparece sobre a lavoura. As manchas quentes mostram onde investigar: solo, regulagem ou forma de operar.</p>
+            <h3>Mapa do gasto de diesel</h3>
+            <p>O consumo aparece pintado sobre a lavoura. As manchas vermelhas mostram onde olhar: solo, regulagem ou jeito de operar.</p>
             <div class="escala" aria-hidden="true"><i></i></div>
           </article>
           <article class="cartao revela">
-            <h3>Alertas automáticos</h3>
+            <h3>Avisos automáticos</h3>
             <ul class="lista-alertas">
-              <li><i class="vermelho"></i>Ociosidade com motor ligado</li>
-              <li><i class="amarelo"></i>Consumo acima do histórico da máquina</li>
-              <li><i class="azul"></i>Salto de GPS e dado inconsistente</li>
+              <li><i class="vermelho"></i>Máquina ligada e parada</li>
+              <li><i class="amarelo"></i>Gastou mais diesel que o normal dela</li>
+              <li><i class="azul"></i>Arquivo com falha de GPS ou sensor</li>
             </ul>
           </article>
           <article class="cartao revela">
-            <h3>Dado tratado com critério</h3>
-            <p>Arquivos vazios, fragmentos de liga/desliga, trechos gravados em dobro e sensor com falha são separados antes de virar número.</p>
+            <h3>Conta que dá para confiar</h3>
+            <p>Arquivo vazio, trecho gravado duas vezes e sensor com defeito ficam de fora antes de entrar na conta.</p>
           </article>
           <article class="cartao revela">
             <h3>Máquina contra máquina</h3>
-            <p>Compare tratores e colheitadeiras na mesma operação e descubra qual gasta mais para fazer o mesmo serviço.</p>
+            <p>Descubra qual trator ou colheitadeira gasta mais para fazer o mesmo serviço.</p>
           </article>
           <article class="cartao revela">
             <h3>Safra a safra</h3>
-            <p>O histórico fica guardado. Compare custo e consumo entre safras e veja se a mudança de manejo deu resultado.</p>
+            <p>Tudo fica guardado. Compare uma safra com a outra e veja se a mudança de manejo deu resultado.</p>
           </article>
         </div>
       </section>
@@ -245,11 +255,11 @@
       <section id="economia" class="secao" aria-labelledby="titulo-economia">
         <div class="economia-grade">
           <div>
-            <p class="sobretitulo revela">Eficiência operacional</p>
-            <h2 id="titulo-economia" class="revela">Quanto vale <em>meio litro por hectare?</em></h2>
+            <p class="sobretitulo revela">Faça a conta</p>
+            <h2 id="titulo-economia" class="revela">Quanto vale gastar <em>meio litro a menos por hectare?</em></h2>
             <p class="revela">
-              Pequenas diferenças de consumo, multiplicadas pela área e pelas passadas da safra, viram dinheiro.
-              Ajuste para a sua fazenda.
+              Pouca diferença por hectare, vezes a área e as passadas da safra, vira dinheiro. Mexa nos números
+              da sua fazenda.
             </p>
             <form class="calculadora revela" id="calculadora" aria-describedby="nota-calc">
               <label>Área da fazenda <output for="c-area" id="o-area"></output>
@@ -258,7 +268,7 @@
               <label>Passadas de máquina por safra <output for="c-passadas" id="o-passadas"></output>
                 <input id="c-passadas" type="range" min="1" max="12" step="1" value="5" />
               </label>
-              <label>Redução de consumo <output for="c-reducao" id="o-reducao"></output>
+              <label>Diesel a menos por hectare <output for="c-reducao" id="o-reducao"></output>
                 <input id="c-reducao" type="range" min="0.1" max="2" step="0.1" value="0.5" />
               </label>
               <label>Preço do diesel <output for="c-preco" id="o-preco"></output>
@@ -270,30 +280,30 @@
             <small>Economia estimada por safra</small>
             <b id="r-reais">R$ 0</b>
             <span id="r-litros">0 litros de diesel</span>
-            <p id="nota-calc">Simulação: área × passadas × redução de L/ha × preço do diesel. A economia real depende da máquina, da operação e do solo.</p>
-            <a class="botao lima grande" data-app-cadastro href="http://localhost:5173/?cadastro">Começar a medir</a>
+            <p id="nota-calc">É só uma conta: área × passadas × litros a menos por hectare × preço do diesel. O resultado real depende da máquina, do serviço e do solo.</p>
+            <a class="botao lima grande" data-app-cadastro href="http://localhost:5173/?cadastro">Testar na minha fazenda</a>
           </div>
         </div>
 
         <div class="real revela">
-          <p class="sobretitulo">Uma operação real, processada pela Serrano</p>
+          <p class="sobretitulo">Um dia real de plantio, lido pela Serrano</p>
           <dl class="numeros">
             <div><dt>horas de motor</dt><dd>8,95</dd></div>
             <div><dt>litros de diesel</dt><dd>155,8</dd></div>
             <div><dt>hectares cobertos</dt><dd>36,55</dd></div>
-            <div><dt>L/ha</dt><dd>4,26</dd></div>
-            <div><dt>R$/ha</dt><dd>28,10</dd></div>
+            <div><dt>litros por hectare</dt><dd>4,26</dd></div>
+            <div><dt>reais por hectare</dt><dd>28,10</dd></div>
           </dl>
-          <p class="nota">Um dia de plantio de um trator, lido do pendrive (custo de diesel no período: R$ 1.026,98).</p>
+          <p class="nota">Um trator, um dia de plantio, direto do pendrive. Diesel gasto no dia: R$ 1.026,98.</p>
         </div>
       </section>
 
       <!-- ====================================================== planos -->
       <section id="planos" class="secao" aria-labelledby="titulo-planos">
         <div class="cabeca-secao centro">
-          <p class="sobretitulo revela">Planos</p>
-          <h2 id="titulo-planos" class="revela">Um preço, tudo incluído. <em>30 dias grátis.</em></h2>
-          <p class="revela">Sem cartão para testar, sem taxa de instalação e sem fidelidade.</p>
+          <p class="sobretitulo revela">Preço</p>
+          <h2 id="titulo-planos" class="revela">Um preço só, tudo incluído. <em>30 dias grátis.</em></h2>
+          <p class="revela">Não pede cartão para testar. Sem taxa de instalação e sem fidelidade: cancela quando quiser.</p>
           <div class="ciclo revela" role="group" aria-label="Ciclo de cobrança">
             <button type="button" data-ciclo="mensal" aria-pressed="true">Mensal</button>
             <button type="button" data-ciclo="anual" aria-pressed="false">Anual <small>2 meses grátis</small></button>
@@ -309,14 +319,14 @@
             <ul>
               <li>Até 10 máquinas</li>
               <li>Todas as marcas e formatos de monitor</li>
-              <li>Custo por hectare e mapa de calor</li>
-              <li>Alertas de ociosidade e consumo</li>
+              <li>Custo por hectare e mapa do diesel</li>
+              <li>Aviso de máquina parada e de gasto alto</li>
               <li>Manutenção pelo horímetro</li>
               <li>Resumo semanal por e-mail</li>
               <li>Planilhas e exportação dos dados</li>
-              <li>Usuários ilimitados</li>
+              <li>Quantas pessoas quiser na conta</li>
             </ul>
-            <a class="botao lima grande" data-app-cadastro href="http://localhost:5173/?cadastro">Testar grátis</a>
+            <a class="botao lima grande" data-app-cadastro href="http://localhost:5173/?cadastro">Testar 30 dias grátis</a>
           </article>
           <article class="plano revela">
             <h3>Grupo e cooperativa</h3>
@@ -326,8 +336,8 @@
             <ul>
               <li>Mais de 10 máquinas</li>
               <li>Várias fazendas e unidades</li>
-              <li>Integração com o seu ERP</li>
-              <li>Implantação acompanhada</li>
+              <li>Ligação com o seu sistema de gestão</li>
+              <li>A equipe ajuda a começar</li>
               <li>Suporte dedicado</li>
             </ul>
             <a class="botao contorno grande" href="#contato">Falar com a equipe</a>
@@ -335,16 +345,56 @@
         </div>
       </section>
 
+      <!-- ====================================================== dúvidas -->
+      <section id="duvidas" class="secao" aria-labelledby="titulo-duvidas">
+        <div class="cabeca-secao centro">
+          <p class="sobretitulo revela">Dúvidas</p>
+          <h2 id="titulo-duvidas" class="revela">Perguntas que <em>todo produtor faz.</em></h2>
+        </div>
+        <div class="duvidas">
+          <details class="duvida revela">
+            <summary>Preciso instalar alguma coisa no trator?</summary>
+            <p>Não. A Serrano usa o pendrive que o monitor já grava. Nada de chip, antena ou aparelho na cabine.</p>
+          </details>
+          <details class="duvida revela">
+            <summary>Meu monitor funciona?</summary>
+            <p>Funciona com John Deere Gen4 e GreenStar 3 (GS3) e com monitores ISOBUS que gravam em ISOXML. Na dúvida, <a href="#contato">pergunte para a gente</a> antes de criar a conta.</p>
+          </details>
+          <details class="duvida revela">
+            <summary>Preciso de internet na lavoura?</summary>
+            <p>Não. A internet só é usada na hora de enviar o arquivo, de casa ou do escritório.</p>
+          </details>
+          <details class="duvida revela">
+            <summary>O que acontece quando acabam os 30 dias?</summary>
+            <p>Você escolhe um plano no painel e a nossa equipe chama você para combinar o pagamento. Se não quiser continuar, não faz nada: nada é cobrado e o que você já enviou continua visível. Só os envios novos ficam pausados.</p>
+          </details>
+          <details class="duvida revela">
+            <summary>Quanto custa?</summary>
+            <p>R$ 400 por mês para até 10 máquinas, ou R$ 4.000 por ano (2 meses grátis). Mais de 10 máquinas ou várias fazendas: preço combinado com a equipe.</p>
+          </details>
+          <details class="duvida revela">
+            <summary>Posso cancelar?</summary>
+            <p>Sim. No mensal não tem multa: você usa até o fim do mês pago. Veja a <a href="/reembolso.html">política de cancelamento</a>.</p>
+          </details>
+          <details class="duvida revela">
+            <summary>Quem vê os dados da minha fazenda?</summary>
+            <p>Você e as pessoas que você colocar na conta. Os dados são seus: não vendemos e você baixa tudo em planilha quando quiser. Detalhes na <a href="/privacidade.html">Política de Privacidade</a>.</p>
+          </details>
+        </div>
+      </section>
+
       <!-- ====================================================== contato -->
       <section id="contato" class="secao contato" aria-labelledby="titulo-contato">
         <div class="contato-grade">
           <div class="contato-texto">
-            <p class="sobretitulo revela">Demonstração</p>
-            <h2 id="titulo-contato" class="revela">Leve a Serrano <em>para a sua fazenda.</em></h2>
-            <p class="revela">
-              Mostramos o painel com os dados do seu próprio pendrive. Conte um pouco da operação e retornamos pelo
-              e-mail informado.
-            </p>
+            <p class="sobretitulo revela">Falar com a gente</p>
+            <h2 id="titulo-contato" class="revela">Prefere que a gente <em>mostre para você?</em></h2>
+            <p class="revela">Deixe seu contato. Veja o que acontece depois:</p>
+            <ol class="depois revela">
+              <li><b>Hoje:</b> o seu pedido chega direto para uma pessoa da equipe.</li>
+              <li><b>Até o próximo dia útil:</b> ela chama você no WhatsApp (se você informar) ou no e-mail.</li>
+              <li><b>Na conversa:</b> mostramos o painel com o pendrive da sua máquina e tiramos as dúvidas. Sem compromisso.</li>
+            </ol>
             <p class="revela">Prefere testar sozinho? <a data-app-cadastro href="http://localhost:5173/?cadastro">Crie a conta grátis</a> e envie o primeiro pendrive.</p>
           </div>
           <form id="form-contato" class="formulario revela" novalidate aria-describedby="aviso-dados">
@@ -360,24 +410,24 @@
               <p class="erro" id="erro-email"></p>
             </div>
             <div class="campo">
-              <label for="f-telefone">Telefone ou WhatsApp <span class="opcional">(opcional)</span></label>
-              <input id="f-telefone" name="telefone" maxlength="40" autocomplete="tel" inputmode="tel" />
+              <label for="f-telefone">WhatsApp <span class="opcional">(opcional)</span></label>
+              <input id="f-telefone" name="telefone" maxlength="40" autocomplete="tel" inputmode="tel" placeholder="(54) 99999-9999" />
             </div>
             <div class="campo">
               <label for="f-fazenda">Fazenda ou empresa <span class="opcional">(opcional)</span></label>
               <input id="f-fazenda" name="fazenda" maxlength="160" autocomplete="organization" />
             </div>
             <div class="campo">
-              <label for="f-hectares">Área em hectares <span class="opcional">(opcional)</span></label>
+              <label for="f-hectares">Quantos hectares <span class="opcional">(opcional)</span></label>
               <input id="f-hectares" name="hectares" type="number" min="0" inputmode="numeric" />
             </div>
             <div class="campo">
-              <label for="f-maquinas">Número de máquinas <span class="opcional">(opcional)</span></label>
+              <label for="f-maquinas">Quantas máquinas <span class="opcional">(opcional)</span></label>
               <input id="f-maquinas" name="maquinas" type="number" min="0" inputmode="numeric" />
             </div>
             <div class="campo inteiro">
-              <label for="f-mensagem">Mensagem <span class="opcional">(opcional)</span></label>
-              <textarea id="f-mensagem" name="mensagem" rows="3" maxlength="2000"></textarea>
+              <label for="f-mensagem">Quer contar algo? <span class="opcional">(opcional)</span></label>
+              <textarea id="f-mensagem" name="mensagem" rows="3" maxlength="2000" placeholder="Ex.: tenho 3 tratores John Deere e uma colheitadeira"></textarea>
             </div>
 
             <div class="armadilha" aria-hidden="true">
@@ -391,12 +441,11 @@
             </div>
 
             <p class="inteiro aviso-dados" id="aviso-dados">
-              Usamos estes dados só para responder ao seu pedido de demonstração e os apagamos em até 12 meses se
-              não houver contratação. Saiba mais na <a href="/privacidade.html">Política de Privacidade</a>.
+              Usamos estes dados só para responder ao seu pedido e apagamos em até 12 meses se você não contratar. Saiba mais na <a href="/privacidade.html">Política de Privacidade</a>.
             </p>
 
             <div class="inteiro envio">
-              <button class="botao lima grande" type="submit">Solicitar demonstração</button>
+              <button class="botao lima grande" type="submit">Quero falar com a equipe</button>
               <p id="form-status" role="status" aria-live="polite"></p>
             </div>
           </form>

@@ -274,10 +274,12 @@ form.addEventListener("submit", async (e) => {
     }
     form.reset();
     status.className = "ok";
-    status.textContent = "Pedido recebido. Vamos responder pelo e-mail informado.";
+    status.textContent = corpo.telefone
+      ? "Pronto, recebemos. Até o próximo dia útil alguém da equipe chama você no WhatsApp."
+      : "Pronto, recebemos. Até o próximo dia útil alguém da equipe responde no seu e-mail.";
   } catch (erro) {
     status.className = "erro";
-    status.textContent = erro instanceof TypeError ? "Sem conexão com o servidor. Tente de novo." : (erro as Error).message;
+    status.textContent = erro instanceof TypeError ? "Não conseguimos enviar. Confira a internet e tente de novo." : (erro as Error).message;
   } finally {
     botao.disabled = false;
   }
