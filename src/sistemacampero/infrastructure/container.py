@@ -10,6 +10,7 @@ from sistemacampero.application.equipe import ServicoEquipe
 from sistemacampero.application.exportacao import ServicoExportacao
 from sistemacampero.application.fechamento import ServicoFechamento
 from sistemacampero.application.gestao.assinaturas import ServicoAssinaturas
+from sistemacampero.application.gestao.campanhas import ServicoCampanhas
 from sistemacampero.application.gestao.colaboradores import ServicoColaboradores
 from sistemacampero.application.gestao.crm import ServicoCrm
 from sistemacampero.application.gestao.documentos import ServicoDocumentos
@@ -34,6 +35,7 @@ from sistemacampero.infrastructure.parsers.registry import registro_padrao
 from sistemacampero.infrastructure.parsers.shapefile import ler_linhas, ler_perimetro
 from sistemacampero.infrastructure.persistence.alertas import PostgresRepositorioAlertas
 from sistemacampero.infrastructure.persistence.cadastro import PostgresRepositorioCadastro
+from sistemacampero.infrastructure.persistence.campanhas import PostgresCampanhas
 from sistemacampero.infrastructure.persistence.contatos import PostgresAceites, PostgresContatos
 from sistemacampero.infrastructure.persistence.db import Database
 from sistemacampero.infrastructure.persistence.equipe import PostgresRepositorioEquipe
@@ -131,6 +133,7 @@ class Container:
     financeiro: ServicoFinanceiro | None = None
     documentos: ServicoDocumentos | None = None
     assinaturas: ServicoAssinaturas | None = None
+    campanhas: ServicoCampanhas | None = None
     plataforma: PostgresPlataforma | None = None
 
     def fechar(self) -> None:
@@ -234,6 +237,7 @@ def construir(settings: Settings, storage: Armazenamento | None = None) -> Conta
         repo_exportacao=repo_exportacao,
         exportacao=exportacao,
         contatos=PostgresContatos(db),
+        campanhas=ServicoCampanhas(PostgresCampanhas(db)),
         plataforma=PostgresPlataforma(db),
         aceites=PostgresAceites(db),
         titular=ServicoTitular(PostgresTitular(db), storage, settings.carencia_exclusao_dias),

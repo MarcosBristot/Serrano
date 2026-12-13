@@ -202,6 +202,8 @@ def main() -> int:
             # Serrano OS: cobranças das assinaturas entram no financeiro; avisos de renovação.
             *([_a_cada(3600, ass.gerar_cobrancas)] if (ass := c.assinaturas) else []),
             *([_a_cada(3600, ass.avisar)] if (ass := c.assinaturas) else []),
+            # Site: apaga o sal de ontem (visitante deixa de ser ligável) e visitas antigas.
+            *([_a_cada(3600, camp.expurgar)] if (camp := c.campanhas) else []),
         ],
     )
     parar = threading.Event()

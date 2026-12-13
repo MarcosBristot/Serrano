@@ -2,6 +2,7 @@ import "./base";
 import "./inicio.css";
 
 import empresa from "../empresa.json";
+import { campanhaAtual } from "./visitas";
 
 const API_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? "http://localhost:8000/api/v1";
 const APP_URL = (import.meta.env.VITE_APP_URL as string | undefined) ?? "http://localhost:5173";
@@ -254,6 +255,7 @@ form.addEventListener("submit", async (e) => {
     aceita_novidades: dados.get("aceita_novidades") === "on",
     politica_versao: empresa.versaoDocumentos,
     origem: "site",
+    campanha: campanhaAtual(),
   };
   const botao = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
   botao.disabled = true;

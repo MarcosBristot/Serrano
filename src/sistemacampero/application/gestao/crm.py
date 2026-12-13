@@ -370,6 +370,9 @@ class ServicoCrm:
         for item in self._repo.importar_contatos_site():
             ct = item["contato"]
             texto = f"Lead recebido pelo site: {ct['nome']}."
+            if ct.get("fonte"):
+                veio = ct["fonte"] + (f" · {ct['campanha']}" if ct.get("campanha") else "")
+                texto += f" Veio de: {veio}."
             if ct.get("mensagem"):
                 texto += f" Mensagem: {ct['mensagem']}"
             self._registrar("conta", item["conta_id"], "sistema", texto)
@@ -377,7 +380,8 @@ class ServicoCrm:
                 "oportunidade",
                 item["oportunidade_id"],
                 "sistema",
-                "Criada pelo formulário do site.",
+                "Criada pelo formulário do site"
+                + (f" (campanha {ct['fonte']} · {ct['campanha']})." if ct.get("campanha") else "."),
             )
             total += 1
         for item in self._repo.importar_pedidos_plano():
