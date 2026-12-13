@@ -1,7 +1,7 @@
 /** Tarefas do time: minhas, as que pedi e as de todos; lista por prazo ou quadro por status. */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  CalendarDays, Check, CheckSquare, ChevronRight, Columns3, List, MessageSquare, Plus, Repeat, Search, Trash2,
+  CalendarDays, Check, CheckSquare, ChevronRight, Columns3, List, MessageSquare, Paperclip, Plus, Repeat, Search, Trash2,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -12,6 +12,7 @@ import { dataHora } from "../../lib/formato";
 import { Gaveta } from "../componentes";
 import { CampoComMencao, TextoComMencoes, useMencoes } from "../Mencoes";
 import { useSessaoOs } from "../sessao";
+import { AnexosTarefa } from "./AnexosTarefa";
 import {
   COR_PRIORIDADE, COR_PROJETO, PRIORIDADES, ROTULO_PRIORIDADE, ROTULO_RECORRENCIA, ROTULO_STATUS, STATUS, STATUS_QUADRO,
   isoHoje, prazoTexto,
@@ -250,6 +251,7 @@ function LinhaTarefa({ t, aoAbrir, mostrarResponsavel }: { t: Tarefa; aoAbrir: (
           {t.conta_nome && <span>{t.conta_nome}</span>}
           {t.itens_total > 0 && <span className="flex items-center gap-1"><CheckSquare size={12} />{t.itens_feitos}/{t.itens_total}</span>}
           {t.comentarios > 0 && <span className="flex items-center gap-1"><MessageSquare size={12} />{t.comentarios}</span>}
+          {t.anexos > 0 && <span className="flex items-center gap-1"><Paperclip size={12} />{t.anexos}</span>}
           {t.recorrencia && <span className="flex items-center gap-1"><Repeat size={12} />{ROTULO_RECORRENCIA[t.recorrencia]}</span>}
           {t.etiquetas.map((e) => <span key={e} className="rounded bg-white/5 px-1.5">#{e}</span>)}
         </div>
@@ -455,6 +457,8 @@ export function DetalheTarefa({ id, aoFechar }: { id: string; aoFechar: () => vo
             </form>
           )}
         </div>
+
+        <AnexosTarefa tarefaId={id} editar={ed} podeEntregar={ed && (t.status === "a_fazer" || t.status === "fazendo")} />
 
         {(salvar.error || item.error) && <Erro erro={salvar.error ?? item.error} />}
 

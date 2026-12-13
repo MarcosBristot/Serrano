@@ -21,7 +21,8 @@ _TAREFA = """
         as itens_feitos,
     (select count(*) from gestao.historico h
       where h.entidade = 'tarefa' and h.entidade_id = t.id::text and h.tipo = 'nota')
-        as comentarios
+        as comentarios,
+    (select count(*) from gestao.documentos d where d.tarefa_id = t.id) as anexos
 """
 _DE_TAREFA = """
     from gestao.tarefas t

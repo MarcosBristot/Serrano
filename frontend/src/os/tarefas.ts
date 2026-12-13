@@ -32,6 +32,7 @@ export interface Tarefa {
   itens_total: number;
   itens_feitos: number;
   comentarios: number;
+  anexos: number;
 }
 
 export interface Item { id: string; tarefa_id: string; texto: string; feito: boolean; ordem: number }

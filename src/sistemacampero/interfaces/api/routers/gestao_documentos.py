@@ -144,3 +144,25 @@ def baixar(
 def remover(c: ContainerDep, col: ColaboradorDep, documento_id: UUID) -> Response:
     _s(c).remover(col, documento_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# ---------------------------------------------------------------------- anexos de tarefa
+@router.get("/tarefas/{tarefa_id}/anexos")
+def anexos_da_tarefa(c: ContainerDep, col: ColaboradorDep, tarefa_id: UUID) -> list[dict[str, Any]]:
+    return _s(c).anexos_da_tarefa(col, tarefa_id)
+
+
+@router.post("/tarefas/{tarefa_id}/anexos", status_code=status.HTTP_201_CREATED)
+def anexar_na_tarefa(
+    c: ContainerDep,
+    col: ColaboradorDep,
+    tarefa_id: UUID,
+    arquivo: Annotated[UploadFile, File()],
+    entregar: Annotated[bool, Form()] = False,
+    nota: Annotated[str | None, Form(max_length=2000)] = None,
+) -> dict[str, Any]:
+    """Anexa um arquivo à tarefa; com ``entregar``, manda para revisão e avisa quem pediu."""
+    return _s(c).anexar_na_tarefa(
+        col, tarefa_id, arquivo.filename or "arquivo", arquivo.content_type or "", arquivo.file,
+        entregar=entregar, nota=nota,
+    )  # fmt: skip

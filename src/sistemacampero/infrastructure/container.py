@@ -269,6 +269,11 @@ def construir(settings: Settings, storage: Armazenamento | None = None) -> Conta
             PostgresAssinaturas(db), repo_colaboradores, historico_os, repo_tarefas_os
         ),
         documentos=ServicoDocumentos(
-            PostgresDocumentos(db), repo_colaboradores, historico_os, repo_tarefas_os, storage
+            PostgresDocumentos(db),
+            repo_colaboradores,
+            historico_os,
+            repo_tarefas_os,
+            storage,
+            tarefas=tarefas_os,
         ),
     )
