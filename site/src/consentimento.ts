@@ -1,8 +1,9 @@
 /**
  * Aviso de cookies e consentimento (LGPD, art. 7º I e 8º).
  *
- * Hoje o site NÃO usa cookies nem scripts de rastreamento, publicidade ou medição: só guarda,
- * no armazenamento local do navegador, a escolha feita neste aviso (estritamente necessário).
+ * Hoje o site NÃO usa cookies nem scripts de terceiros de rastreamento, publicidade ou medição:
+ * só guarda, no armazenamento local do navegador, a escolha feita neste aviso (estritamente
+ * necessário). A contagem de visitas é própria, sem cookies e sem identificar ninguém (visitas.ts).
  *
  * Para adotar uma ferramenta opcional no futuro, cadastre-a em CATEGORIAS com seus scripts:
  * ela só é carregada depois do consentimento, pode ser recusada com o mesmo esforço de aceitar

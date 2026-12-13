@@ -22,6 +22,7 @@ const Reunioes = lazy(() => import("./paginas/Reunioes"));
 const Financeiro = lazy(() => import("./paginas/Financeiro"));
 const Documentos = lazy(() => import("./paginas/Documentos"));
 const Assinaturas = lazy(() => import("./paginas/Assinaturas"));
+const Campanhas = lazy(() => import("./paginas/Campanhas"));
 
 export default function OsApp() {
   const { sessao, carregando, eu, erro, pode } = useSessaoOs();
@@ -37,6 +38,7 @@ export default function OsApp() {
         {pode("configuracoes") && <Route path="configuracoes/*" element={<Configuracoes />} />}
         {pode("clientes") && <Route path="clientes/*" element={<Clientes />} />}
         {pode("comercial") && <Route path="comercial" element={<Comercial />} />}
+        {pode("comercial") && <Route path="campanhas" element={<Campanhas />} />}
         <Route path="tarefas" element={<Tarefas />} />
         {pode("projetos") && <Route path="projetos/*" element={<Projetos />} />}
         {pode("projetos") && <Route path="processos/*" element={<Processos />} />}

@@ -49,6 +49,12 @@
         <li>Opcionais, se você quiser informar: telefone, nome da fazenda ou empresa, área em hectares, número de máquinas e mensagem.</li>
         <li>A versão desta política exibida no envio e se você marcou o recebimento de novidades.</li>
         <li>Um código derivado do endereço IP (hash truncado, que não revela o IP), usado só para conter abuso do formulário.</li>
+        <li>De onde você chegou ao site (por exemplo, o nome da campanha no link de um post ou o site anterior), para sabermos quais divulgações trazem pedidos.</li>
+      </ul>
+      <h3>No site (medição de audiência, sem cookies)</h3>
+      <ul>
+        <li>Para cada página vista: a página, a data, de onde a visita veio (campanha do link ou site anterior) e se foi pelo celular.</li>
+        <li>Para contar visitantes sem identificá-los, um código do dia calculado a partir do IP e do navegador, misturado a um valor sorteado a cada dia. Esse valor é apagado no dia seguinte, o que torna impossível saber quem visitou ou ligar visitas de dias diferentes. Não guardamos o IP nem o navegador.</li>
       </ul>
       <h3>Na plataforma (clientes)</h3>
       <ul>
@@ -67,6 +73,7 @@
           <tr><td>Enviar novidades por e-mail, só se você marcar a opção</td><td>Consentimento (inciso I), que pode ser retirado a qualquer momento</td></tr>
           <tr><td>Prestar o serviço contratado: processar arquivos, mostrar indicadores, mapas e alertas</td><td>Execução de contrato (inciso V)</td></tr>
           <tr><td>Guardar registros de acesso à aplicação por 6 meses</td><td>Obrigação legal, Marco Civil da Internet, art. 15 (inciso II)</td></tr>
+          <tr><td>Medir, de forma agregada e sem identificar ninguém, quantas visitas o site recebe e quais divulgações trazem pedidos</td><td>Legítimo interesse (inciso IX), com dados mínimos e sem cookies</td></tr>
           <tr><td>Segurança, prevenção de fraude e de abuso, auditoria de ações</td><td>Legítimo interesse (inciso IX), limitado ao necessário</td></tr>
           <tr><td>Faturamento e obrigações fiscais</td><td>Obrigação legal (inciso II)</td></tr>
           <tr><td>Defesa em processos</td><td>Exercício regular de direitos (inciso VI)</td></tr>
@@ -105,6 +112,7 @@
       <h2 id="retencao">7. Por quanto tempo guardamos</h2>
       <ul>
         <li>Pedidos de demonstração sem contratação: apagados automaticamente em até 12 meses.</li>
+        <li>Medição de audiência do site: o valor sorteado do dia é apagado no dia seguinte; as visitas são apagadas automaticamente em 13 meses.</li>
         <li>Dados da conta e da operação: enquanto o contrato estiver ativo. Após o encerramento, o cliente pode exportar os dados; depois disso eles são apagados, exceto o que a lei mandar guardar.</li>
         <li>Registros de acesso à aplicação (data, hora, IP e rota): 6 meses (Marco Civil da Internet), apagados automaticamente depois.</li>
         <li>Registro de aceite dos Termos e desta política: até 5 anos após o fim da conta, como prova da contratação.</li>
@@ -147,12 +155,14 @@
       <h2 id="cookies">10. Cookies e armazenamento local</h2>
       <p class="destaque">
         <strong>O site não usa cookies de publicidade, de rastreamento nem de medição de audiência.</strong>
-        As fontes são servidas pelo próprio site, sem chamadas ao Google, e não há pixels de redes sociais.
+        As fontes são servidas pelo próprio site, sem chamadas ao Google, e não há pixels de redes sociais. A contagem
+        de visitas é feita pelos nossos próprios servidores, sem cookies e sem identificar ninguém (veja a seção 2).
       </p>
       <table>
         <thead><tr><th scope="col">Onde</th><th scope="col">O que guardamos</th><th scope="col">Tipo</th><th scope="col">Duração</th></tr></thead>
         <tbody>
           <tr><td>Site</td><td><code>serrano.consentimento</code>: a sua escolha no aviso de cookies</td><td>Essencial (armazenamento local)</td><td>Até você limpar os dados do navegador</td></tr>
+          <tr><td>Site</td><td><code>serrano.campanha</code>: de onde você chegou, para acompanhar o formulário se você o enviar</td><td>Armazenamento da aba (não é cookie)</td><td>Até fechar a aba</td></tr>
           <tr><td>Painel do cliente</td><td>Sessão de login (token de acesso)</td><td>Essencial (armazenamento local)</td><td>Até sair da conta ou o token expirar</td></tr>
           <tr><td>Painel do cliente</td><td><code>campero.organizacao</code>: qual fazenda está selecionada</td><td>Essencial (armazenamento local)</td><td>Até sair da conta</td></tr>
         </tbody>

@@ -17,11 +17,20 @@ class PostgresContatos:
             linha = conn.execute(
                 "insert into interno.contatos"
                 " (nome, email, telefone, fazenda, hectares, maquinas, mensagem, origem, ip_hash,"
-                " politica_versao, aceita_novidades)"
+                " politica_versao, aceita_novidades, fonte, meio, campanha, conteudo, referencia)"
                 " values (%(nome)s, %(email)s, %(telefone)s, %(fazenda)s, %(hectares)s,"
                 " %(maquinas)s, %(mensagem)s, %(origem)s, %(ip_hash)s,"
-                " %(politica_versao)s, %(aceita_novidades)s) returning id",
-                {**dados, "ip_hash": ip_hash},
+                " %(politica_versao)s, %(aceita_novidades)s, %(fonte)s, %(meio)s, %(campanha)s,"
+                " %(conteudo)s, %(referencia)s) returning id",
+                {
+                    "fonte": None,
+                    "meio": None,
+                    "campanha": None,
+                    "conteudo": None,
+                    "referencia": None,
+                    **dados,
+                    "ip_hash": ip_hash,
+                },  # fmt: skip
             ).fetchone()
         assert linha is not None
         return UUID(str(linha["id"]))

@@ -10,5 +10,7 @@ import "@fontsource/outfit/800.css";
 import "./estilo.css";
 
 import { iniciarConsentimento } from "./consentimento";
+import { registrarVisita } from "./visitas";
 
 iniciarConsentimento();
+registrarVisita();
