@@ -19,9 +19,10 @@ from sistemacampero.application.gestao.colaboradores import (
     RepositorioHistorico,
     colaborador_de,
 )
-from sistemacampero.application.gestao.tarefas import RepositorioTarefas
+from sistemacampero.application.gestao.tarefas import RepositorioTarefas, ServicoTarefas
 from sistemacampero.domain.errors import Invalido, NaoEncontrado, Proibido
 from sistemacampero.domain.gestao.acesso import Colaborador, Modulo, Nivel
+from sistemacampero.domain.gestao.tarefas import StatusTarefa
 from sistemacampero.domain.gestao.tempo import hoje_local
 from sistemacampero.domain.ports import Armazenamento
 
@@ -38,7 +39,7 @@ class RepositorioDocumentos(Protocol):
     def listar(
         self, *, leitor_id: UUID | None, pasta: str | None = None, conta_id: UUID | None = None,
         projeto_id: UUID | None = None, busca: str | None = None,
-        vencendo_ate: date | None = None,
+        vencendo_ate: date | None = None, tarefa_id: UUID | None = None,
     ) -> list[dict[str, Any]]: ...  # fmt: skip
     def contagem_por_pasta(self, leitor_id: UUID | None) -> dict[str, int]: ...
     def obter(self, documento_id: UUID) -> dict[str, Any] | None: ...
@@ -72,8 +73,10 @@ class ServicoDocumentos:
         storage: Armazenamento,
         max_bytes: int = 50 * 1024**2,
         hoje: Callable[[], date] = hoje_local,
+        tarefas: ServicoTarefas | None = None,
     ) -> None:
         self._repo = repo
+        self._tarefas = tarefas
         self._colaboradores = colaboradores
         self._historico = historico
         self._notificacoes = notificacoes
@@ -208,6 +211,79 @@ class ServicoDocumentos:
             f" ({tamanho_legivel(arquivo['tamanho'])}).",
         )  # fmt: skip
         return self.obter(autor, doc_id)
+
+    # ------------------------------------------------------------------ anexos de tarefa
+    def _tarefa_visivel(self, quem: Colaborador, tarefa_id: UUID) -> dict[str, Any]:
+        assert self._tarefas is not None
+        return self._tarefas.obter(quem, tarefa_id)  # confere se a pessoa vê a tarefa
+
+    def anexos_da_tarefa(self, quem: Colaborador, tarefa_id: UUID) -> list[dict[str, Any]]:
+        self._tarefa_visivel(quem, tarefa_id)
+        return self._repo.listar(leitor_id=self._leitor(quem), tarefa_id=tarefa_id)
+
+    def anexar_na_tarefa(
+        self, autor: Colaborador, tarefa_id: UUID, nome: str, content_type: str,
+        dados: BinaryIO, entregar: bool = False, nota: str | None = None,
+    ) -> dict[str, Any]:  # fmt: skip
+        """Anexa um arquivo à tarefa. Quem pode mexer na tarefa pode anexar (o responsável
+        entrega o trabalho mesmo sem editar o módulo Documentos). ``entregar`` manda a tarefa
+        para revisão e avisa quem pediu."""
+        assert self._tarefas is not None
+        t = self._tarefa_visivel(autor, tarefa_id)
+        if not t["pode_editar"]:
+            raise Proibido(
+                "Só quem criou, o responsável ou quem edita projetos anexa nesta tarefa.",
+                codigo="OS_SEM_PERMISSAO",
+            )
+        if entregar and not StatusTarefa(t["status"]).aberta:
+            raise Invalido("Esta tarefa já foi encerrada.", codigo="OS_TAREFA_ENCERRADA")
+        arquivo = self._gravar_arquivo(nome, content_type, dados)
+        titulo = re.sub(r"\.[^.]+$", "", arquivo["nome_arquivo"])[:200].strip() or "Anexo"
+        if len(titulo) < 2:
+            titulo = f"{titulo} (anexo)"
+        doc_id = self._repo.criar(
+            {
+                "titulo": titulo,
+                "tipo": "arquivo",
+                "pasta": "geral",
+                "descricao": (nota or "").strip()[:2000] or None,
+                "tarefa_id": tarefa_id,
+                "projeto_id": t["projeto_id"],
+                "conta_id": t["conta_id"],
+                "criado_por": autor.id,
+                "atualizado_por": autor.id,
+            }  # fmt: skip
+        )
+        self._repo.adicionar_versao(doc_id, {**arquivo, "enviado_por": autor.id})
+        tam = tamanho_legivel(arquivo["tamanho"])
+        self._registrar(
+            autor, doc_id,
+            f"{autor.nome} anexou {arquivo['nome_arquivo']} ({tam}) na tarefa “{t['titulo']}”.",
+        )  # fmt: skip
+        verbo = "entregou" if entregar else "anexou"
+        texto = f"{autor.nome} {verbo} {arquivo['nome_arquivo']} ({tam})."
+        if nota and nota.strip():
+            texto += f" {nota.strip()[:500]}"
+        self._historico.registrar(
+            "tarefa", str(tarefa_id), "mudanca", texto, {"documento_id": str(doc_id)}, autor.id
+        )
+        link = f"/tarefas?t={tarefa_id}"
+        mudou_status = False
+        if entregar and t["status"] != StatusTarefa.REVISAO:
+            # A troca de status registra a mudança e avisa quem pediu a tarefa.
+            self._tarefas.atualizar(autor, tarefa_id, {"status": str(StatusTarefa.REVISAO)})
+            mudou_status = True
+        if not mudou_status:
+            # Avisa a outra ponta: quem pediu, ou o responsável quando quem anexa é quem pediu.
+            para = t["criado_por"] if autor.id != t["criado_por"] else t["responsavel_id"]
+            if para and para != autor.id:
+                self._notificacoes.notificar(
+                    para, "tarefa_anexo",
+                    f"{autor.nome} {verbo} um arquivo em: {t['titulo']}", link, autor.id,
+                )  # fmt: skip
+        return self.obter(autor, doc_id) if autor.pode(Modulo.DOCUMENTOS, Nivel.LER) else {
+            "id": doc_id, "titulo": titulo, **arquivo,
+        }  # fmt: skip
 
     def nova_versao(
         self, autor: Colaborador, documento_id: UUID, nome: str, content_type: str,

@@ -53,7 +53,7 @@ def test_primeiro_acesso_vincula_pelo_email(
     ).fetchone()
     assert col and col["usuario_id"] and col["ultimo_acesso_em"]
     hist = client.get(f"/api/v1/os/historico/colaborador/{eu.json()['id']}", headers=ceo).json()
-    assert [h["texto"] for h in hist] == ["Primeiro acesso ao Serrano OS."]
+    assert [h["texto"] for h in hist] == ["Primeiro acesso ao Bolicho Serrano."]
 
 
 def test_equipe_permissoes_e_auditoria(

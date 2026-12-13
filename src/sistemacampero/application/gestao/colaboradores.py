@@ -80,8 +80,8 @@ class ServicoColaboradores:
             linha = self._repo.vincular_por_email(quem.email.lower(), quem.usuario_id)
             if linha is not None:
                 self._historico.registrar(
-                    "colaborador", str(linha["id"]), "sistema", "Primeiro acesso ao Serrano OS.",
-                    {}, linha["id"],
+                    "colaborador", str(linha["id"]), "sistema",
+                    "Primeiro acesso ao Bolicho Serrano.", {}, linha["id"],
                 )  # fmt: skip
         if linha is None:
             raise Proibido(
@@ -90,7 +90,7 @@ class ServicoColaboradores:
             )
         colaborador = colaborador_de(linha)
         if not colaborador.ativo:
-            raise Proibido("Seu acesso ao Serrano OS está desativado.", codigo="OS_INATIVO")
+            raise Proibido("Seu acesso ao Bolicho Serrano está desativado.", codigo="OS_INATIVO")
         self._repo.marcar_acesso(colaborador.id)
         return colaborador
 

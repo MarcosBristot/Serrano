@@ -11,7 +11,8 @@ from psycopg import sql
 from sistemacampero.infrastructure.persistence.db import Database
 
 _DOC = """
-    d.id, d.titulo, d.tipo, d.pasta, d.descricao, d.conta_id, d.projeto_id, d.validade,
+    d.id, d.titulo, d.tipo, d.pasta, d.descricao, d.conta_id, d.projeto_id, d.tarefa_id,
+    d.validade,
     d.restrito, d.versao_atual, d.criado_por, d.atualizado_por, d.criado_em, d.atualizado_em,
     c.nome as conta_nome, p.nome as projeto_nome, cr.nome as criado_por_nome,
     au.nome as atualizado_por_nome,
@@ -45,6 +46,7 @@ class PostgresDocumentos:
         projeto_id: UUID | None = None,
         busca: str | None = None,
         vencendo_ate: date | None = None,
+        tarefa_id: UUID | None = None,
     ) -> list[dict[str, Any]]:
         """``leitor_id`` None = vê os restritos também (administrador)."""
         filtros = ["(not d.restrito or %s::uuid is null or d.criado_por = %s)"]
@@ -52,6 +54,7 @@ class PostgresDocumentos:
         for cond, valor in (
             ("d.pasta = %s", pasta), ("d.conta_id = %s", conta_id),
             ("d.projeto_id = %s", projeto_id), ("d.validade <= %s", vencendo_ate),
+            ("d.tarefa_id = %s", tarefa_id),
         ):  # fmt: skip
             if valor is not None:
                 filtros.append(cond)
