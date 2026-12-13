@@ -34,7 +34,7 @@ export const MODULOS: InfoModulo[] = [
   { modulo: "projetos", rotulo: "Projetos", descricao: "Implantações, etapas, tarefas, responsáveis e prazos", icone: FolderKanban, para: "/projetos", pronto: true, fase: 2, grupo: "operacao" },
   { modulo: "projetos", rotulo: "Processos", descricao: "Modelos de trabalho que viram projeto com tarefas", icone: Workflow, para: "/processos", pronto: true, fase: 2, grupo: "operacao" },
   { modulo: "inicio", rotulo: "Atividades", descricao: "O que o time fez, em ordem", icone: Activity, para: "/atividades", pronto: true, fase: 2, grupo: "gestao" },
-  { modulo: "assinaturas", rotulo: "Assinaturas", descricao: "Planos, mensalidades e vencimentos", icone: CreditCard, para: "/assinaturas", pronto: false, fase: 3, grupo: "gestao" },
+  { modulo: "assinaturas", rotulo: "Assinaturas", descricao: "Planos, mensalidades e vencimentos", icone: CreditCard, para: "/assinaturas", pronto: true, fase: 3, grupo: "gestao" },
   { modulo: "financeiro", rotulo: "Financeiro", descricao: "Receitas, despesas e indicadores", icone: Landmark, para: "/financeiro", pronto: true, fase: 3, grupo: "gestao" },
   { modulo: "documentos", rotulo: "Documentos", descricao: "Contratos, propostas e documentação técnica", icone: FileText, para: "/documentos", pronto: true, fase: 4, grupo: "gestao" },
   { modulo: "configuracoes", rotulo: "Configurações", descricao: "Equipe, permissões e auditoria", icone: Settings, para: "/configuracoes", pronto: true, fase: 0, grupo: "gestao" },

@@ -40,9 +40,8 @@ def test_admin_edita_tudo() -> None:
 def test_comercial_nao_ve_financeiro_nem_configuracoes() -> None:
     col = _col(PapelOS.COMERCIAL)
     assert col.pode(Modulo.COMERCIAL, Nivel.EDITAR)
-    assert col.pode(Modulo.ASSINATURAS, Nivel.LER) and not col.pode(
-        Modulo.ASSINATURAS, Nivel.EDITAR
-    )
+    # quem fecha a venda cadastra o contrato
+    assert col.pode(Modulo.ASSINATURAS, Nivel.EDITAR)
     assert not col.pode(Modulo.FINANCEIRO)
     with pytest.raises(Proibido) as e:
         col.exigir(Modulo.CONFIGURACOES)

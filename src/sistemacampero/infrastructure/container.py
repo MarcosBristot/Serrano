@@ -9,6 +9,7 @@ from sistemacampero.application.cadastro import ServicoCadastro
 from sistemacampero.application.equipe import ServicoEquipe
 from sistemacampero.application.exportacao import ServicoExportacao
 from sistemacampero.application.fechamento import ServicoFechamento
+from sistemacampero.application.gestao.assinaturas import ServicoAssinaturas
 from sistemacampero.application.gestao.colaboradores import ServicoColaboradores
 from sistemacampero.application.gestao.crm import ServicoCrm
 from sistemacampero.application.gestao.documentos import ServicoDocumentos
@@ -38,6 +39,7 @@ from sistemacampero.infrastructure.persistence.db import Database
 from sistemacampero.infrastructure.persistence.equipe import PostgresRepositorioEquipe
 from sistemacampero.infrastructure.persistence.exportacao import PostgresExportacoes
 from sistemacampero.infrastructure.persistence.fechamento import PostgresFechamento
+from sistemacampero.infrastructure.persistence.gestao.assinaturas import PostgresAssinaturas
 from sistemacampero.infrastructure.persistence.gestao.colaboradores import (
     PostgresColaboradores,
     PostgresHistorico,
@@ -128,6 +130,7 @@ class Container:
     reunioes: ServicoReunioes | None = None
     financeiro: ServicoFinanceiro | None = None
     documentos: ServicoDocumentos | None = None
+    assinaturas: ServicoAssinaturas | None = None
     plataforma: PostgresPlataforma | None = None
 
     def fechar(self) -> None:
@@ -257,6 +260,9 @@ def construir(settings: Settings, storage: Armazenamento | None = None) -> Conta
         ),
         financeiro=ServicoFinanceiro(
             PostgresFinanceiro(db), repo_colaboradores, historico_os, repo_tarefas_os
+        ),
+        assinaturas=ServicoAssinaturas(
+            PostgresAssinaturas(db), repo_colaboradores, historico_os, repo_tarefas_os
         ),
         documentos=ServicoDocumentos(
             PostgresDocumentos(db), repo_colaboradores, historico_os, repo_tarefas_os, storage

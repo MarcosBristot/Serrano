@@ -63,7 +63,7 @@ MATRIZ: dict[PapelOS, dict[Modulo, Nivel]] = {
     PapelOS.ADMIN: dict.fromkeys(Modulo, _E),
     PapelOS.COMERCIAL: {
         M.INICIO: _L, M.COMERCIAL: _E, M.CLIENTES: _E, M.PROJETOS: _E,
-        M.ASSINATURAS: _L, M.DOCUMENTOS: _E, M.FINANCEIRO: _N, M.CONFIGURACOES: _N,
+        M.ASSINATURAS: _E, M.DOCUMENTOS: _E, M.FINANCEIRO: _N, M.CONFIGURACOES: _N,
     },
     PapelOS.OPERACAO: {
         M.INICIO: _L, M.COMERCIAL: _L, M.CLIENTES: _E, M.PROJETOS: _E,

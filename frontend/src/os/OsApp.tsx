@@ -21,6 +21,7 @@ const Agenda = lazy(() => import("./paginas/Agenda"));
 const Reunioes = lazy(() => import("./paginas/Reunioes"));
 const Financeiro = lazy(() => import("./paginas/Financeiro"));
 const Documentos = lazy(() => import("./paginas/Documentos"));
+const Assinaturas = lazy(() => import("./paginas/Assinaturas"));
 
 export default function OsApp() {
   const { sessao, carregando, eu, erro, pode } = useSessaoOs();
@@ -44,6 +45,7 @@ export default function OsApp() {
         <Route path="reunioes/*" element={<Reunioes />} />
         <Route path="financeiro" element={<Financeiro />} />
         <Route path="documentos/*" element={<Documentos />} />
+        {pode("assinaturas") && <Route path="assinaturas" element={<Assinaturas />} />}
         {MODULOS.filter((m) => !m.pronto && pode(m.modulo)).map((m) => (
           <Route key={m.modulo} path={m.para.slice(1)} element={<EmBreve info={m} />} />
         ))}
