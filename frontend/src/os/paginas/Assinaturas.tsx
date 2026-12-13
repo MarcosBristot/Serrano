@@ -58,7 +58,7 @@ export default function Assinaturas() {
       {aberta && <Detalhe id={aberta} editar={editar} aoFechar={fechar} />}
 
       {resumo.error ? <Erro erro={resumo.error} /> : (
-        <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           <Kpi rotulo="Receita recorrente (mês)" valor={r ? brl(r.mrr) : "…"} icone={TrendingUp}
             detalhe={r && `${brl(r.mrr * 12)} por ano`} />
           <Kpi rotulo="Assinaturas ativas" valor={r ? String(r.ativas) : "…"} icone={Users} tom="ceu"
@@ -81,7 +81,7 @@ export default function Assinaturas() {
       )}
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <div className="flex flex-wrap gap-1 rounded-xl border border-white/10 bg-white/5 p-1">
+        <div className="flex max-w-full shrink-0 gap-1 overflow-x-auto rounded-xl [scrollbar-width:none] border border-white/10 bg-white/5 p-1 [&>*]:shrink-0 [&>*]:whitespace-nowrap">
           {FILTROS.map(([v, t]) => <button key={v} onClick={() => setFiltro(v)} className={`aba ${filtro === v ? "aba-ativa" : ""}`}>{t}</button>)}
         </div>
         <div className="relative min-w-[200px] flex-1 sm:max-w-xs">
@@ -412,7 +412,7 @@ function FormAssinatura({ assinatura, contaInicial = "", aoFechar, aoCriar }: {
         <button type="button" onClick={aoFechar} aria-label="Fechar" className="text-folha-900/60 hover:text-folha-950"><X size={18} /></button>
       </div>
       {!assinatura && (
-        <div className="flex gap-1 rounded-xl border border-white/10 bg-white/5 p-1 sm:w-fit">
+        <div className="flex max-w-full shrink-0 gap-1 overflow-x-auto rounded-xl [scrollbar-width:none] border border-white/10 bg-white/5 p-1 [&>*]:shrink-0 [&>*]:whitespace-nowrap sm:w-fit">
           {(["ativa", "teste"] as const).map((s) => (
             <button type="button" key={s} onClick={() => setF({ ...f, status: s })} className={`aba ${f.status === s ? "aba-ativa" : ""}`}>
               {s === "ativa" ? "Cliente pagante" : "Período de teste"}

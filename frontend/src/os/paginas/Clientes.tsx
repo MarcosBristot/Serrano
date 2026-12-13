@@ -53,15 +53,15 @@ function ListaContas() {
         )}
       />
       {nova && <NovaConta aoFechar={() => setNova(false)} />}
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap gap-1 rounded-xl border border-white/10 bg-white/5 p-1">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex max-w-full shrink-0 gap-1 overflow-x-auto rounded-xl [scrollbar-width:none] border border-white/10 bg-white/5 p-1 [&>*]:shrink-0 [&>*]:whitespace-nowrap">
           {(["", ...ESTAGIOS] as const).map((e) => (
             <button key={e || "todos"} onClick={() => setEstagio(e)} className={`aba ${estagio === e ? "aba-ativa" : ""}`}>
               {e ? ROTULO_ESTAGIO[e] : "Todos"}
             </button>
           ))}
         </div>
-        <label className="relative sm:w-72">
+        <label className="relative w-full sm:w-72">
           <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-folha-900/40" />
           <input className="campo !pl-9" placeholder="Buscar nome, cidade, e-mail…" value={busca} onChange={(e) => setBusca(e.target.value)} />
         </label>

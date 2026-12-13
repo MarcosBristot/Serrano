@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from collections.abc import Callable
+from datetime import UTC, date, datetime, timedelta
 from typing import Any, Protocol
 from uuid import UUID
 
 from sistemacampero.application.gestao.colaboradores import (
     RepositorioColaboradores,
     RepositorioHistorico,
+    colaborador_de,
 )
+from sistemacampero.application.gestao.tarefas import RepositorioTarefas
 from sistemacampero.domain.errors import Invalido, NaoEncontrado
 from sistemacampero.domain.gestao.acesso import Colaborador, Modulo, Nivel
 from sistemacampero.domain.gestao.crm import (
@@ -21,6 +24,7 @@ from sistemacampero.domain.gestao.crm import (
     normalizar_documento,
     normalizar_uf,
 )
+from sistemacampero.domain.gestao.tempo import hoje_local
 
 
 class RepositorioCrm(Protocol):
@@ -85,10 +89,14 @@ class ServicoCrm:
         repo: RepositorioCrm,
         colaboradores: RepositorioColaboradores,
         historico: RepositorioHistorico,
+        tarefas: RepositorioTarefas | None = None,
+        hoje: Callable[[], date] = hoje_local,
     ) -> None:
         self._repo = repo
         self._colaboradores = colaboradores
         self._historico = historico
+        self._tarefas = tarefas
+        self._hoje = hoje
 
     # ------------------------------------------------------------------ apoio
     def _registrar(
@@ -364,6 +372,61 @@ class ServicoCrm:
         return self._repo.resumo_comercial()
 
     # ------------------------------------------------------------------ automações
+    def _quem_atende(self) -> UUID | None:
+        """Quem do comercial recebe o lead: entre os que editam o Comercial (o papel comercial
+        antes dos administradores), quem está com menos oportunidades abertas."""
+        candidatos = []
+        for linha in self._colaboradores.listar():
+            if not linha["ativo"]:
+                continue
+            c = colaborador_de(linha)
+            if c.pode(Modulo.COMERCIAL, Nivel.EDITAR):
+                candidatos.append(c)
+        if not candidatos:
+            return None
+        abertas: dict[UUID, int] = {}
+        for o in self._repo.listar_oportunidades(fechadas_dias=0):
+            if o["responsavel_id"] and Etapa(o["etapa"]).aberta:
+                abertas[o["responsavel_id"]] = abertas.get(o["responsavel_id"], 0) + 1
+        escolhido = min(
+            candidatos,
+            key=lambda c: ("comercial" not in c.papeis, abertas.get(c.id, 0), c.nome),
+        )
+        return escolhido.id
+
+    def _encaminhar(self, conta_id: UUID, oportunidade_id: UUID, titulo: str, aviso: str) -> None:
+        """Dá dono ao lead novo, cria a tarefa de responder em 24 h e avisa a pessoa."""
+        para = self._quem_atende()
+        if para is None:
+            return
+        conta = self._repo.obter_conta(conta_id)
+        if conta is not None and conta["responsavel_id"] is None:
+            self._repo.atualizar_conta(conta_id, {"responsavel_id": para})
+        op = self._repo.obter_oportunidade(oportunidade_id)
+        if op is not None and op["responsavel_id"] is None:
+            self._repo.atualizar_oportunidade(oportunidade_id, {"responsavel_id": para})
+        nome = (self._colaboradores.obter(para) or {}).get("nome", "")
+        self._registrar("conta", conta_id, "sistema", f"Lead encaminhado para {nome}.")
+        if self._tarefas is None:
+            return
+        tarefa_id = self._tarefas.criar(
+            {
+                "titulo": titulo[:200],
+                "prioridade": "alta",
+                "responsavel_id": para,
+                "conta_id": conta_id,
+                "oportunidade_id": oportunidade_id,
+                "prazo": self._hoje() + timedelta(days=1),
+                "etiquetas": ["lead"],
+                "descricao": "Responder em até 24 h. O histórico do contato está na ficha.",
+            },  # fmt: skip
+            [],
+        )
+        self._historico.registrar(
+            "tarefa", str(tarefa_id), "sistema", "Tarefa criada sozinha: lead novo.", {}, None
+        )
+        self._tarefas.notificar(para, "lead_novo", aviso, f"/clientes/{conta_id}", None)
+
     def importar_entradas(self) -> int:
         """Leads do site e pedidos de plano do app entram sozinhos no funil (worker e botão)."""
         total = 0
@@ -383,6 +446,10 @@ class ServicoCrm:
                 "Criada pelo formulário do site"
                 + (f" (campanha {ct['fonte']} · {ct['campanha']})." if ct.get("campanha") else "."),
             )
+            self._encaminhar(
+                item["conta_id"], item["oportunidade_id"], f"Responder lead do site: {ct['nome']}",
+                f"Lead novo do site para você: {ct['nome']}. Responda em até 24 h.",
+            )  # fmt: skip
             total += 1
         for item in self._repo.importar_pedidos_plano():
             p = item["pedido"]
@@ -391,6 +458,12 @@ class ServicoCrm:
                 texto += f" Mensagem: {p['mensagem']}"
             self._registrar("conta", item["conta_id"], "sistema", texto)
             self._registrar("oportunidade", item["oportunidade_id"], "sistema", texto)
+            nome_org = p.get("organizacao_nome") or "cliente do app"
+            self._encaminhar(
+                item["conta_id"], item["oportunidade_id"],
+                f"Atender pedido do plano {p['plano_codigo']}: {nome_org}",
+                f"Pedido de plano feito no app para você: {nome_org}. Responda em até 24 h.",
+            )  # fmt: skip
             total += 1
         return total
 

@@ -229,7 +229,7 @@ function NovaOportunidade({ aoFechar, aoCriar }: { aoFechar: () => void; aoCriar
   return (
     <Gaveta titulo="Nova oportunidade" aoFechar={aoFechar}>
       <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); criar.mutate(); }}>
-        <div className="flex gap-1 rounded-xl border border-white/10 bg-white/5 p-1">
+        <div className="flex max-w-full shrink-0 gap-1 overflow-x-auto rounded-xl [scrollbar-width:none] border border-white/10 bg-white/5 p-1 [&>*]:shrink-0 [&>*]:whitespace-nowrap">
           <button type="button" className={`aba flex-1 ${modo === "nova" ? "aba-ativa" : ""}`} onClick={() => setModo("nova")}>Lead novo</button>
           <button type="button" className={`aba flex-1 ${modo === "existente" ? "aba-ativa" : ""}`} onClick={() => setModo("existente")}>Conta já cadastrada</button>
         </div>
