@@ -9,6 +9,7 @@
     "build": "tsc -b && vite build",
     "build:os": "tsc -b && vite build --config vite.os.config.ts",
     "preview": "vite preview",
+    "preview:os": "vite preview --config vite.os.config.ts",
     "typecheck": "tsc -b --noEmit"
   },
   "dependencies": {
