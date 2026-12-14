@@ -131,6 +131,7 @@ class PostgresProcessos:
                    left join gestao.documentos doc
                           on h.entidade = 'documento' and doc.id::text = h.entidade_id
                    where h.entidade = any(%s)
+                     and h.excluido_em is null
                      and (%s::uuid is null or h.autor_id = %s)
                      and (%s::text is null or h.entidade = %s)
                      and (%s::bigint is null or h.id < %s)

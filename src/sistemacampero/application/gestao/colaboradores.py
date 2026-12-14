@@ -46,6 +46,8 @@ class RepositorioHistorico(Protocol):
     def listar(
         self, entidade: str, entidade_id: str, limite: int, antes_de: int | None
     ) -> list[dict[str, Any]]: ...
+    def obter_registro(self, registro_id: int) -> dict[str, Any] | None: ...
+    def excluir_registro(self, registro_id: int, por: UUID) -> None: ...
 
 
 def colaborador_de(linha: Mapping[str, Any]) -> Colaborador:
@@ -173,6 +175,27 @@ class ServicoColaboradores:
         if not texto:
             raise Invalido("Escreva o registro.", codigo="OS_HISTORICO_VAZIO")
         return self._historico.registrar(entidade, entidade_id, tipo, texto, {}, autor.id)
+
+    def registro_do_historico(self, registro_id: int) -> dict[str, Any]:
+        linha = self._historico.obter_registro(registro_id)
+        if linha is None:
+            raise NaoEncontrado("Registro não encontrado.", codigo="OS_HISTORICO_INEXISTENTE")
+        return linha
+
+    def excluir_do_historico(self, quem: Colaborador, registro_id: int) -> None:
+        """Comentários e contatos registrados à mão: só quem escreveu ou um administrador."""
+        linha = self.registro_do_historico(registro_id)
+        if linha["tipo"] in ("mudanca", "sistema"):
+            raise Proibido(
+                "Registros automáticos não podem ser excluídos.", codigo="OS_HISTORICO_AUTOMATICO"
+            )
+        if linha["excluido_em"] is not None:
+            return
+        if linha["autor_id"] != quem.id and not quem.pode(Modulo.CONFIGURACOES, Nivel.EDITAR):
+            raise Proibido(
+                "Só quem escreveu ou um administrador pode excluir.", codigo="OS_SEM_PERMISSAO"
+            )
+        self._historico.excluir_registro(registro_id, quem.id)
 
     def historico(
         self, entidade: str, entidade_id: str, limite: int = 50, antes_de: int | None = None

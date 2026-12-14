@@ -92,7 +92,8 @@ class PostgresCrm:
                       where op.conta_id = c.id and op.etapa not in ('ganha', 'perdida'))
                       as oportunidades_abertas,
                     (select max(h.criado_em) from gestao.historico h
-                      where h.entidade = 'conta' and h.entidade_id = c.id::text)
+                      where h.entidade = 'conta' and h.entidade_id = c.id::text
+                        and h.excluido_em is null)
                       as ultima_interacao_em
                 {_DE_CONTA} {onde}
                 order by c.atualizado_em desc limit 500""",

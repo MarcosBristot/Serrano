@@ -43,8 +43,11 @@ export interface RegistroHistorico {
   tipo: "nota" | "ligacao" | "reuniao" | "email" | "whatsapp" | "mudanca" | "sistema";
   texto: string;
   dados: Record<string, unknown>;
+  autor_id: string | null;
   autor_nome: string | null;
   criado_em: string;
+  excluido_em: string | null;
+  excluido_por_nome: string | null;
 }
 
 export interface RegistroAuditoria {

@@ -20,7 +20,8 @@ _TAREFA = """
     (select count(*) from gestao.tarefa_itens i where i.tarefa_id = t.id and i.feito)
         as itens_feitos,
     (select count(*) from gestao.historico h
-      where h.entidade = 'tarefa' and h.entidade_id = t.id::text and h.tipo = 'nota')
+      where h.entidade = 'tarefa' and h.entidade_id = t.id::text and h.tipo = 'nota'
+        and h.excluido_em is null)
         as comentarios,
     (select count(*) from gestao.documentos d where d.tarefa_id = t.id) as anexos
 """

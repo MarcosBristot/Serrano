@@ -9,7 +9,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { Cabecalho, Carregando, Erro, Vazio } from "../../componentes/ui";
 import { api } from "../../lib/api";
 import { dataHora } from "../../lib/formato";
-import { Gaveta } from "../componentes";
+import { ExcluirRegistro, Gaveta, RegistroExcluido } from "../componentes";
 import { CampoComMencao, TextoComMencoes, useMencoes } from "../Mencoes";
 import { useSessaoOs } from "../sessao";
 import { AnexosTarefa } from "./AnexosTarefa";
@@ -500,8 +500,13 @@ function Comentarios({ tarefaId }: { tarefaId: string }) {
         <ol className="space-y-3">
           {(lista.data ?? []).map((h) => h.tipo === "nota" ? (
             <li key={h.id} className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-sm">
-              <div className="mb-1 text-xs text-folha-900/55"><b className="text-folha-950">{h.autor_nome}</b> · {dataHora(h.criado_em)}</div>
-              <div className="whitespace-pre-wrap"><TextoComMencoes texto={h.texto} nomes={(time.data ?? []).map((p) => p.nome)} /></div>
+              <div className="mb-1 flex items-center justify-between gap-2 text-xs text-folha-900/55">
+                <span><b className="text-folha-950">{h.autor_nome}</b> · {dataHora(h.criado_em)}</span>
+                <ExcluirRegistro registro={h} chave={chave} aoExcluir={() => qc.invalidateQueries({ queryKey: ["os", "tarefas"] })} />
+              </div>
+              {h.excluido_em ? <RegistroExcluido registro={h} /> : (
+                <div className="whitespace-pre-wrap"><TextoComMencoes texto={h.texto} nomes={(time.data ?? []).map((p) => p.nome)} /></div>
+              )}
             </li>
           ) : (
             <li key={h.id} className="flex gap-2 px-1 text-xs text-folha-900/50">

@@ -141,14 +141,33 @@ class PostgresHistorico:
         assert linha is not None
         return linha
 
+    def obter_registro(self, registro_id: int) -> dict[str, Any] | None:
+        with self._db.transacao(None) as conn:
+            return conn.execute(
+                "select id, entidade, entidade_id, tipo, autor_id, excluido_em"
+                " from gestao.historico where id = %s",
+                (registro_id,),
+            ).fetchone()
+
+    def excluir_registro(self, registro_id: int, por: UUID) -> None:
+        """Apaga o texto e marca quem excluiu; a linha fica para a conversa fazer sentido."""
+        with self._db.transacao(None) as conn:
+            conn.execute(
+                "update gestao.historico set texto = '', dados = '{}',"
+                " excluido_em = now(), excluido_por = %s"
+                " where id = %s and excluido_em is null",
+                (por, registro_id),
+            )
+
     def listar(
         self, entidade: str, entidade_id: str, limite: int, antes_de: int | None
     ) -> list[dict[str, Any]]:
         with self._db.transacao(None) as conn:
             return conn.execute(
                 "select h.id, h.entidade, h.entidade_id, h.tipo, h.texto, h.dados, h.autor_id,"
-                " c.nome as autor_nome, h.criado_em"
+                " c.nome as autor_nome, h.criado_em, h.excluido_em, x.nome as excluido_por_nome"
                 " from gestao.historico h left join gestao.colaboradores c on c.id = h.autor_id"
+                " left join gestao.colaboradores x on x.id = h.excluido_por"
                 " where h.entidade = %s and h.entidade_id = %s"
                 " and (%s::bigint is null or h.id < %s)"
                 " order by h.id desc limit %s",

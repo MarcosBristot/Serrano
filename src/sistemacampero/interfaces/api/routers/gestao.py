@@ -180,6 +180,16 @@ def registrar(
     return _servico(c).registrar_no_historico(col, entidade, entidade_id, corpo.tipo, corpo.texto)
 
 
+@router.delete("/historico/{registro_id}", status_code=status.HTTP_204_NO_CONTENT)
+def excluir_registro(c: ContainerDep, col: ColaboradorDep, registro_id: int) -> None:
+    """Exclui um comentário ou contato registrado à mão (fica "excluído por X")."""
+    s = _servico(c)
+    linha = s.registro_do_historico(registro_id)
+    col.exigir(modulo_da_entidade(linha["entidade"]), Nivel.LER)
+    _restrito(c, col, linha["entidade"], linha["entidade_id"])
+    s.excluir_do_historico(col, registro_id)
+
+
 # ------------------------------------------------------------------ auditoria
 @router.get("/auditoria")
 def auditoria(
