@@ -59,6 +59,15 @@ def test_campanha_do_story_ate_o_funil(client: TestClient, admin: Conn, containe
     assert any(o["fonte"] == "direto" for o in painel["origens"])
     assert len(painel["serie"]) == 7 and painel["serie"][-1]["visitantes"] >= 2
     assert painel["contatos"] >= 1 and painel["visitantes"] >= 2
+    # visitas antigas, fora do período, entram só no total desde o início
+    admin.execute(
+        "insert into interno.visitas_site (dia, visitante, pagina)"
+        " values (current_date - 60, 'antiga', '/')"
+    )
+    depois = client.get("/api/v1/os/campanhas", params={"dias": 1}, headers=vendas["h"]).json()
+    assert depois["visitantes"] == depois["visitantes_hoje"] == painel["visitantes_hoje"] >= 2
+    assert depois["visitantes_total"] == painel["visitantes_total"] + 1
+    assert depois["desde"] < painel["desde"]
     carla = next(ct for ct in painel["pedidos"] if ct["nome"] == "Carla Story")
     assert carla["fonte"] == "instagram" and carla["conta_id"] is not None
     hist = client.get(f"/api/v1/os/historico/conta/{carla['conta_id']}", headers=vendas["h"]).json()

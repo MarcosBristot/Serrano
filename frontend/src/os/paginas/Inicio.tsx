@@ -204,6 +204,27 @@ function Comercial() {
   );
 }
 
+interface ResumoSite { visitantes: number; visitantes_hoje: number; visitantes_total: number }
+
+function Site() {
+  const { pode } = useSessaoOs();
+  const v = useQuery({
+    queryKey: ["os", "campanhas", 7],
+    queryFn: () => api<ResumoSite>("/os/campanhas", { params: { dias: 7 } }),
+    enabled: pode("comercial"),
+  }).data;
+  if (!v) return null;
+  return (
+    <Bloco titulo="Pessoas no site" link="/campanhas" rotuloLink="Visitas">
+      <div className="grid grid-cols-3 gap-3">
+        <Numero rotulo="Hoje" valor={v.visitantes_hoje} para="/campanhas" />
+        <Numero rotulo="Últimos 7 dias" valor={v.visitantes} para="/campanhas" />
+        <Numero rotulo="Total" valor={v.visitantes_total} para="/campanhas" />
+      </div>
+    </Bloco>
+  );
+}
+
 function Time({ resumo }: { resumo: ResumoTarefas | undefined }) {
   const pessoas = resumo?.por_pessoa ?? [];
   if (pessoas.length < 2) return null;
@@ -305,6 +326,7 @@ export default function Inicio() {
         <div className="min-w-0 space-y-6">
           <MinhasTarefas />
           <Comercial />
+          <Site />
           <Time resumo={resumo} />
         </div>
         <div className="min-w-0 space-y-6">

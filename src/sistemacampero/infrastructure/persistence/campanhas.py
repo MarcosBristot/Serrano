@@ -67,7 +67,12 @@ class PostgresCampanhas:
                      (select count(*) from interno.contatos ct
                        join gestao.contas c on c.contato_site_id = ct.id and c.estagio = 'cliente'
                        where (ct.criado_em at time zone 'America/Sao_Paulo')::date
-                             between %(de)s and %(ate)s) as clientes""",
+                             between %(de)s and %(ate)s) as clientes,
+                     (select count(distinct visitante) from interno.visitas_site
+                       where dia = %(ate)s) as visitantes_hoje,
+                     (select count(distinct (dia, visitante)) from interno.visitas_site)
+                       as visitantes_total,
+                     (select min(dia) from interno.visitas_site) as desde""",
                 p,
             ).fetchone()
             origens = conn.execute(

@@ -1,4 +1,4 @@
-/** Campanhas: visitas do site por origem (sem cookies) e quais contatos cada divulgação trouxe. */
+/** Visitas do site (campanhas): acessos por origem (sem cookies) e quais contatos cada divulgação trouxe. */
 import { useQuery } from "@tanstack/react-query";
 import { Check, Copy, Eye, Link2, MousePointerClick, Smartphone, UserPlus, Users } from "lucide-react";
 import { useState } from "react";
@@ -17,6 +17,7 @@ interface Origem { fonte: string; campanha: string | null; visitas: number; visi
 interface Painel {
   de: string; ate: string;
   visitas: number; visitantes: number; celular: number; contatos: number; clientes: number;
+  visitantes_hoje: number; visitantes_total: number; desde: string | null;
   origens: Origem[];
   serie: { dia: string; visitantes: number; contatos: number }[];
   paginas: { pagina: string; visitas: number }[];
@@ -43,24 +44,33 @@ export default function Campanhas() {
   return (
     <>
       <Cabecalho
-        titulo="Campanhas"
-        sub="Quantas pessoas visitam o site, de onde vêm e quais pedidos cada divulgação trouxe. A contagem é anônima e sem cookies."
+        titulo="Visitas do site"
+        sub="Quantas pessoas acessaram sistemaserrano.com.br, de onde vieram e quais pedidos cada divulgação trouxe."
       />
+      {p && (
+        <div className="cartao-destaque mb-5 flex flex-wrap items-end gap-x-10 gap-y-4 p-5">
+          <Destaque rotulo="Pessoas hoje" valor={p.visitantes_hoje} />
+          <Destaque rotulo={p.desde ? `Total desde ${p.desde.split("-").reverse().join("/")}` : "Total"} valor={p.visitantes_total} />
+          <p className="min-w-[220px] flex-1 text-xs text-folha-900/55">
+            A contagem é anônima e sem cookies: quem volta em outro dia conta de novo. Acessos feitos enquanto o servidor está desligado não entram.
+          </p>
+        </div>
+      )}
       <GeradorDeLink />
 
       <div className="mb-5 flex flex-wrap items-center gap-2">
         <div className="flex max-w-full shrink-0 gap-1 overflow-x-auto rounded-xl [scrollbar-width:none] border border-white/10 bg-white/5 p-1 [&>*]:shrink-0 [&>*]:whitespace-nowrap">
-          {[7, 30, 90].map((d) => (
-            <button key={d} onClick={() => setDias(d)} className={`aba ${dias === d ? "aba-ativa" : ""}`}>{d} dias</button>
+          {[1, 7, 30, 90].map((d) => (
+            <button key={d} onClick={() => setDias(d)} className={`aba ${dias === d ? "aba-ativa" : ""}`}>{d === 1 ? "Hoje" : `${d} dias`}</button>
           ))}
         </div>
-        {p && <span className="text-sm text-folha-900/55">{dataCurta(p.de)} a {dataCurta(p.ate)}</span>}
+        {p && <span className="text-sm text-folha-900/55">{p.de === p.ate ? dataCurta(p.ate) : `${dataCurta(p.de)} a ${dataCurta(p.ate)}`}</span>}
       </div>
 
       {painel.isLoading ? <Carregando /> : painel.error || !p ? <Erro erro={painel.error} /> : (
         <>
           <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-            <Kpi rotulo="Visitantes" valor={p.visitantes.toLocaleString("pt-BR")} icone={Users}
+            <Kpi rotulo="Pessoas no período" valor={p.visitantes.toLocaleString("pt-BR")} icone={Users}
               detalhe={`${p.visitas.toLocaleString("pt-BR")} páginas vistas`} />
             <Kpi rotulo="Pelo celular" valor={pct(p.celular, p.visitas)} icone={Smartphone} tom="ceu" detalhe="das páginas vistas" />
             <Kpi rotulo="Pedidos pelo site" valor={String(p.contatos)} icone={UserPlus} tom="trigo"
@@ -70,8 +80,8 @@ export default function Campanhas() {
           </div>
 
           {p.visitas === 0 && p.contatos === 0 ? (
-            <Vazio titulo="Nenhuma visita registrada ainda"
-              texto="A contagem começa a partir desta versão do site. Use o gerador acima no link do story ou do post para saber o que cada divulgação traz." />
+            <Vazio titulo="Nenhuma visita neste período"
+              texto="Escolha um período maior ou use o gerador acima no link do story ou do post para saber o que cada divulgação traz." />
           ) : (
             <>
               <div className="mb-6 grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -106,6 +116,15 @@ export default function Campanhas() {
         </>
       )}
     </>
+  );
+}
+
+function Destaque({ rotulo, valor }: { rotulo: string; valor: number }) {
+  return (
+    <div>
+      <div className="font-display text-4xl font-extrabold text-folha-950">{valor.toLocaleString("pt-BR")}</div>
+      <div className="text-sm font-semibold text-folha-900/60">{rotulo}</div>
+    </div>
   );
 }
 
