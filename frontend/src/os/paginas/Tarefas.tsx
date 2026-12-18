@@ -1,4 +1,4 @@
-/** Tarefas do time: minhas, as que pedi e as de todos; lista por prazo ou quadro por status. */
+/** Tarefas: comigo (por prazo), pedi a outros e todo o time (por pessoa); lista ou quadro por andamento. */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   CalendarDays, Check, CheckSquare, ChevronRight, Columns3, List, MessageSquare, Paperclip, Plus, Repeat, Search, Trash2,
@@ -16,7 +16,7 @@ import { AnexosTarefa } from "./AnexosTarefa";
 import {
   COR_PRIORIDADE, COR_PROJETO, PRIORIDADES, ROTULO_PRIORIDADE, ROTULO_RECORRENCIA, ROTULO_STATUS, STATUS, STATUS_QUADRO,
   isoHoje, prazoTexto,
-  type Prioridade, type Projeto, type Recorrencia, type StatusTarefa, type Tarefa, type TarefaDetalhe,
+  type Prioridade, type Projeto, type Recorrencia, type ResumoTarefas, type StatusTarefa, type Tarefa, type TarefaDetalhe,
 } from "../tarefas";
 import type { RegistroHistorico } from "../tipos";
 import { useResponsaveis } from "../consultas";
@@ -45,6 +45,12 @@ export function useTarefaAberta() {
   return { aberta, abrir };
 }
 
+const VISOES: Record<Escopo, { rotulo: string; explica: string }> = {
+  minhas: { rotulo: "Comigo", explica: "O que você precisa fazer, na ordem do prazo." },
+  delegadas: { rotulo: "Pedi a outros", explica: "O que você pediu a outras pessoas, separado por quem está fazendo." },
+  todas: { rotulo: "Todo o time", explica: "Tudo que está aberto no time, separado por pessoa." },
+};
+
 export default function Tarefas() {
   const { pode, eu } = useSessaoOs();
   const [escopo, setEscopo] = useState<Escopo>("minhas");
@@ -55,6 +61,7 @@ export default function Tarefas() {
   const responsaveis = useResponsaveis();
   const projetos = useProjetosAtivos();
   const { aberta, abrir } = useTarefaAberta();
+  const resumo = useQuery({ queryKey: ["os", "tarefas-resumo"], queryFn: () => api<ResumoTarefas>("/os/tarefas-resumo") }).data;
 
   const tarefas = useQuery({
     queryKey: ["os", "tarefas", escopo, pessoa, projeto, busca],
@@ -64,46 +71,59 @@ export default function Tarefas() {
     placeholderData: (anterior) => anterior,
   });
 
-  const abas: { id: Escopo; rotulo: string }[] = [
-    { id: "minhas", rotulo: "Minhas" },
-    { id: "delegadas", rotulo: "Que pedi" },
-    ...(pode("projetos") ? [{ id: "todas" as const, rotulo: "Time" }] : []),
-  ];
+  const contagem: Record<Escopo, number | undefined> = {
+    minhas: resumo?.minhas_abertas, delegadas: resumo?.delegadas_abertas, todas: resumo?.time_abertas,
+  };
+  const escopos: Escopo[] = pode("projetos") ? ["minhas", "delegadas", "todas"] : ["minhas", "delegadas"];
 
   return (
     <>
-      <Cabecalho titulo="Tarefas" sub="Quem faz o quê e até quando. Crie para você ou para alguém do time: a pessoa é avisada na hora." />
+      <Cabecalho titulo="Tarefas" sub="Quem faz o quê e até quando." />
+
+      <div className="mb-3 grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
+        {escopos.map((e) => {
+          const ativo = escopo === e;
+          const atrasadas = e === "minhas" ? resumo?.minhas_atrasadas : e === "todas" ? resumo?.time_atrasadas : undefined;
+          return (
+            <button
+              key={e}
+              onClick={() => setEscopo(e)}
+              aria-pressed={ativo}
+              className={`flex flex-col-reverse items-start justify-between gap-0.5 rounded-xl border px-3 py-2 text-left transition sm:min-w-[10.5rem] sm:flex-row sm:items-center sm:gap-3 sm:px-4 sm:py-2.5 ${ativo ? "border-broto-400/60 bg-broto-500/15" : "border-white/10 bg-white/[0.03] hover:border-white/25"}`}
+            >
+              <span className={`text-xs font-bold sm:text-sm ${ativo ? "text-broto-100" : "text-folha-900/75"}`}>{VISOES[e].rotulo}</span>
+              <span className="flex items-baseline gap-2">
+                {!!atrasadas && <span className="text-[11px] font-semibold text-rose-300 sm:text-xs">{atrasadas} atrasada{atrasadas > 1 ? "s" : ""}</span>}
+                <span className={`text-lg font-extrabold tabular-nums ${ativo ? "text-folha-950" : "text-folha-900/60"}`}>{contagem[e] ?? "–"}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <p className="mb-4 text-sm text-folha-900/60">{VISOES[escopo].explica}</p>
+
       <NovaTarefaRapida padraoResponsavel={escopo === "todas" && pessoa ? pessoa : escopo === "delegadas" ? "" : eu?.id ?? ""} padraoProjeto={projeto} />
 
-      <div className="mb-4 mt-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex max-w-full shrink-0 gap-1 overflow-x-auto rounded-xl [scrollbar-width:none] border border-white/10 bg-white/5 p-1 [&>*]:shrink-0 [&>*]:whitespace-nowrap">
-            {abas.map((a) => (
-              <button key={a.id} onClick={() => setEscopo(a.id)} className={`aba ${escopo === a.id ? "aba-ativa" : ""}`}>{a.rotulo}</button>
-            ))}
-          </div>
-          <div className="flex max-w-full shrink-0 gap-1 overflow-x-auto rounded-xl [scrollbar-width:none] border border-white/10 bg-white/5 p-1 [&>*]:shrink-0 [&>*]:whitespace-nowrap">
-            <button onClick={() => setModo("lista")} className={`aba flex items-center gap-1.5 ${modo === "lista" ? "aba-ativa" : ""}`} title="Lista por prazo"><List size={15} /> Lista</button>
-            <button onClick={() => setModo("quadro")} className={`aba flex items-center gap-1.5 ${modo === "quadro" ? "aba-ativa" : ""}`} title="Quadro por status"><Columns3 size={15} /> Quadro</button>
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {escopo === "todas" && (
-            <select className="campo !w-auto !py-2" value={pessoa} onChange={(e) => setPessoa(e.target.value)} aria-label="Filtrar por pessoa">
-              <option value="">Todas as pessoas</option>
-              {(responsaveis.data ?? []).map((r) => <option key={r.id} value={r.id}>{r.nome}</option>)}
-            </select>
-          )}
-          {(projetos.data ?? []).length > 0 && (
-            <select className="campo !w-auto !py-2" value={projeto} onChange={(e) => setProjeto(e.target.value)} aria-label="Filtrar por projeto">
-              <option value="">Todos os projetos</option>
-              {(projetos.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}
-            </select>
-          )}
-          <label className="relative">
-            <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-folha-900/40" />
-            <input className="campo !py-2 !pl-9 sm:w-56" placeholder="Buscar…" value={busca} onChange={(e) => setBusca(e.target.value)} />
-          </label>
+      <div className="mb-4 mt-4 flex flex-wrap items-center gap-2">
+        <label className="relative min-w-[12rem] flex-1">
+          <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-folha-900/40" />
+          <input className="campo !py-2 !pl-9" placeholder="Buscar tarefa…" value={busca} onChange={(e) => setBusca(e.target.value)} />
+        </label>
+        {escopo === "todas" && (
+          <select className="campo !w-auto !py-2" value={pessoa} onChange={(e) => setPessoa(e.target.value)} aria-label="Filtrar por pessoa">
+            <option value="">Todas as pessoas</option>
+            {(responsaveis.data ?? []).map((r) => <option key={r.id} value={r.id}>{r.nome}</option>)}
+          </select>
+        )}
+        {(projetos.data ?? []).length > 0 && (
+          <select className="campo !w-auto !py-2" value={projeto} onChange={(e) => setProjeto(e.target.value)} aria-label="Filtrar por projeto">
+            <option value="">Todos os projetos</option>
+            {(projetos.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}
+          </select>
+        )}
+        <div className="flex gap-1 rounded-xl border border-white/10 bg-white/5 p-1">
+          <button onClick={() => setModo("lista")} className={`aba flex items-center gap-1.5 ${modo === "lista" ? "aba-ativa" : ""}`} title="Ver em lista"><List size={15} /> Lista</button>
+          <button onClick={() => setModo("quadro")} className={`aba flex items-center gap-1.5 ${modo === "quadro" ? "aba-ativa" : ""}`} title="Ver em colunas por andamento"><Columns3 size={15} /> Quadro</button>
         </div>
       </div>
 
@@ -113,7 +133,13 @@ export default function Tarefas() {
           texto="Use o campo acima para criar uma tarefa."
         />
       ) : modo === "lista" ? (
-        <ListaTarefas tarefas={tarefas.data ?? []} aoAbrir={abrir} mostrarResponsavel={escopo !== "minhas"} />
+        <ListaTarefas
+          tarefas={tarefas.data ?? []}
+          aoAbrir={abrir}
+          agrupar={escopo === "minhas" ? "prazo" : "pessoa"}
+          revisarPrimeiro={escopo === "delegadas"}
+          mostrarResponsavel={escopo !== "minhas"}
+        />
       ) : (
         <QuadroTarefas tarefas={tarefas.data ?? []} aoAbrir={abrir} />
       )}
@@ -153,8 +179,8 @@ export function NovaTarefaRapida({ padraoResponsavel = "", padraoProjeto = "", c
 
   return (
     <form className="cartao p-3" onSubmit={(e) => { e.preventDefault(); if (titulo.trim().length >= 2) criar.mutate(); }}>
-      <div className="flex flex-col gap-2 md:flex-row md:items-center">
-        <div className="flex flex-1 items-center gap-2">
+      <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center">
+        <div className="flex flex-1 items-center md:min-w-[15rem] gap-2">
           <Plus size={18} className="shrink-0 text-broto-300" />
           <input className="w-full bg-transparent py-1.5 text-sm outline-none placeholder:text-folha-900/40" placeholder="Nova tarefa… ex.: Verificar o cadastro da Fazenda X" value={titulo} onChange={(e) => setTitulo(e.target.value)} maxLength={200} />
         </div>
@@ -190,36 +216,96 @@ export function NovaTarefaRapida({ padraoResponsavel = "", padraoProjeto = "", c
   );
 }
 
-// ------------------------------------------------------------------ lista por prazo
+// ------------------------------------------------------------------ lista
+const fechada = (t: Tarefa) => t.status === "feito" || t.status === "cancelada";
+
+function diasAte(prazo: string): number {
+  return Math.round((new Date(prazo + "T00:00:00").getTime() - new Date(new Date().toDateString()).getTime()) / 86_400_000);
+}
+
 function grupoDe(t: Tarefa): string {
-  if (t.status === "feito" || t.status === "cancelada") return "Concluídas (últimos 30 dias)";
   if (!t.prazo) return "Sem prazo";
-  const dias = Math.round((new Date(t.prazo + "T00:00:00").getTime() - new Date(new Date().toDateString()).getTime()) / 86_400_000);
+  const dias = diasAte(t.prazo);
   if (dias < 0) return "Atrasadas";
   if (dias === 0) return "Hoje";
   if (dias <= 7) return "Próximos 7 dias";
   return "Mais para frente";
 }
-const ORDEM_GRUPOS = ["Atrasadas", "Hoje", "Próximos 7 dias", "Mais para frente", "Sem prazo", "Concluídas (últimos 30 dias)"];
+const ORDEM_GRUPOS = ["Atrasadas", "Hoje", "Próximos 7 dias", "Mais para frente", "Sem prazo"];
 
-export function ListaTarefas({ tarefas, aoAbrir, mostrarResponsavel = true }: { tarefas: Tarefa[]; aoAbrir: (id: string) => void; mostrarResponsavel?: boolean }) {
-  const grupos = useMemo(() => {
-    const m = new Map<string, Tarefa[]>();
-    for (const t of tarefas) m.set(grupoDe(t), [...(m.get(grupoDe(t)) ?? []), t]);
-    return ORDEM_GRUPOS.filter((g) => m.has(g)).map((g) => [g, m.get(g)!] as const);
-  }, [tarefas]);
+interface Grupo { chave: string; titulo: string; tom: string; extra?: string; itens: Tarefa[]; comResponsavel: boolean }
+
+/**
+ * Abertas primeiro, agrupadas por prazo ou por pessoa; concluídas ficam recolhidas no fim.
+ * ``revisarPrimeiro`` puxa para o topo o que está em revisão (o que espera quem pediu).
+ */
+export function ListaTarefas({ tarefas, aoAbrir, mostrarResponsavel = true, agrupar = "prazo", revisarPrimeiro = false }: {
+  tarefas: Tarefa[]; aoAbrir: (id: string) => void; mostrarResponsavel?: boolean; agrupar?: "prazo" | "pessoa"; revisarPrimeiro?: boolean;
+}) {
+  const [verConcluidas, setVerConcluidas] = useState(false);
+  const { grupos, concluidas } = useMemo(() => {
+    const abertas = tarefas.filter((t) => !fechada(t));
+    const concluidas = tarefas.filter(fechada);
+    const lista: Grupo[] = [];
+    let resto = abertas;
+    if (revisarPrimeiro) {
+      const revisao = abertas.filter((t) => t.status === "revisao");
+      if (revisao.length) lista.push({ chave: "revisao", titulo: "Esperando você revisar", tom: "text-trigo-300", itens: revisao, comResponsavel: true });
+      resto = abertas.filter((t) => t.status !== "revisao");
+    }
+    if (agrupar === "prazo") {
+      const m = new Map<string, Tarefa[]>();
+      for (const t of resto) m.set(grupoDe(t), [...(m.get(grupoDe(t)) ?? []), t]);
+      for (const g of ORDEM_GRUPOS) {
+        const itens = m.get(g);
+        if (itens) lista.push({ chave: g, titulo: g, tom: g === "Atrasadas" ? "text-rose-300" : g === "Hoje" ? "text-trigo-300" : "text-folha-900/55", itens, comResponsavel: mostrarResponsavel });
+      }
+    } else {
+      const m = new Map<string, { nome: string; itens: Tarefa[] }>();
+      for (const t of resto) {
+        const k = t.responsavel_id ?? "";
+        const g = m.get(k) ?? { nome: t.responsavel_nome ?? "Sem responsável", itens: [] };
+        g.itens.push(t);
+        m.set(k, g);
+      }
+      const atrasadas = (itens: Tarefa[]) => itens.filter((t) => t.prazo && diasAte(t.prazo) < 0).length;
+      [...m.entries()]
+        .sort(([ka, a], [kb, b]) => (ka === "" ? -1 : kb === "" ? 1 : atrasadas(b.itens) - atrasadas(a.itens) || a.nome.localeCompare(b.nome)))
+        .forEach(([k, g]) => {
+          const n = atrasadas(g.itens);
+          lista.push({ chave: "p" + k, titulo: g.nome, tom: k === "" ? "text-trigo-300" : "text-folha-900/75", extra: n ? `${n} atrasada${n > 1 ? "s" : ""}` : undefined, itens: g.itens, comResponsavel: false });
+        });
+    }
+    return { grupos: lista, concluidas };
+  }, [tarefas, agrupar, revisarPrimeiro, mostrarResponsavel]);
+
   return (
     <div className="space-y-5">
-      {grupos.map(([grupo, itens]) => (
-        <section key={grupo}>
-          <h3 className={`mb-2 text-xs font-bold uppercase tracking-wide ${grupo === "Atrasadas" ? "text-rose-300" : grupo === "Hoje" ? "text-trigo-300" : "text-folha-900/55"}`}>
-            {grupo} <span className="font-normal text-folha-900/40">{itens.length}</span>
+      {grupos.length === 0 && concluidas.length > 0 && <p className="text-sm text-folha-900/55">Nada em aberto aqui.</p>}
+      {grupos.map((g) => (
+        <section key={g.chave}>
+          <h3 className={`mb-2 flex items-baseline gap-2 text-xs font-bold uppercase tracking-wide ${g.tom}`}>
+            {g.titulo} <span className="font-normal text-folha-900/40">{g.itens.length}</span>
+            {g.extra && <span className="font-semibold normal-case tracking-normal text-rose-300">· {g.extra}</span>}
           </h3>
           <div className="cartao divide-y divide-white/5">
-            {itens.map((t) => <LinhaTarefa key={t.id} t={t} aoAbrir={aoAbrir} mostrarResponsavel={mostrarResponsavel} />)}
+            {g.itens.map((t) => <LinhaTarefa key={t.id} t={t} aoAbrir={aoAbrir} mostrarResponsavel={g.comResponsavel} />)}
           </div>
         </section>
       ))}
+      {concluidas.length > 0 && (
+        <section>
+          <button onClick={() => setVerConcluidas(!verConcluidas)} className="mb-2 flex items-center gap-1 text-xs font-bold uppercase tracking-wide text-folha-900/45 hover:text-folha-900/75">
+            <ChevronRight size={14} className={`transition ${verConcluidas ? "rotate-90" : ""}`} />
+            Concluídas nos últimos 30 dias <span className="font-normal">{concluidas.length}</span>
+          </button>
+          {verConcluidas && (
+            <div className="cartao divide-y divide-white/5">
+              {concluidas.map((t) => <LinhaTarefa key={t.id} t={t} aoAbrir={aoAbrir} mostrarResponsavel={mostrarResponsavel} />)}
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }
