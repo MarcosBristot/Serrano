@@ -1,6 +1,6 @@
 /** Projetos: agrupam tarefas (implantação de um cliente, site novo, rotina financeira...). */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, ArrowLeft, Pencil, Plus, X } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Check, Pencil, Plus, X } from "lucide-react";
 import { useState } from "react";
 import { Link, Route, Routes, useNavigate, useParams } from "react-router-dom";
 
@@ -43,6 +43,40 @@ function Progresso({ p }: { p: Projeto }) {
   );
 }
 
+const nomesDe = (p: Projeto) => p.responsaveis.map((r) => r.nome).join(", ");
+
+/** Escolha de uma ou mais pessoas: cada nome é um botão que liga e desliga. */
+function EscolhaResponsaveis({ atuais, valor, aoMudar }: { atuais: Projeto["responsaveis"]; valor: string[]; aoMudar: (ids: string[]) => void }) {
+  const responsaveis = useResponsaveis();
+  const ativos = responsaveis.data ?? [];
+  // Quem já estava no projeto e foi desativado ainda aparece, para poder ser retirado.
+  const pessoas = [...ativos, ...atuais.filter((a) => !ativos.some((r) => r.id === a.id))];
+  return (
+    <fieldset className="sm:col-span-2">
+      <legend className="rotulo">Responsáveis</legend>
+      {responsaveis.error ? <Erro erro={responsaveis.error} /> : (
+        <div className="flex flex-wrap gap-2">
+          {pessoas.map((r) => {
+            const marcado = valor.includes(r.id);
+            return (
+              <button
+                key={r.id} type="button" aria-pressed={marcado}
+                onClick={() => aoMudar(marcado ? valor.filter((x) => x !== r.id) : [...valor, r.id])}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition ${marcado ? "border-broto-400/60 bg-broto-400/15 font-semibold text-folha-950" : "border-white/10 text-folha-900/60 hover:border-white/25 hover:text-folha-950"}`}
+              >
+                {marcado && <Check size={14} />}{r.nome}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <p className="mt-1.5 text-xs text-folha-900/55">
+        {valor.length === 0 ? "Escolha pelo menos uma pessoa." : "Toque nos nomes para marcar mais de uma pessoa. Quem entrar recebe um aviso."}
+      </p>
+    </fieldset>
+  );
+}
+
 function ListaProjetos() {
   const { pode } = useSessaoOs();
   const [status, setStatus] = useState<StatusProjeto | "">("ativo");
@@ -82,7 +116,7 @@ function ListaProjetos() {
               {p.descricao && <p className="mt-1 line-clamp-2 text-sm text-folha-900/60">{p.descricao}</p>}
               <div className="mt-4"><Progresso p={p} /></div>
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-folha-900/55">
-                <span>{p.responsavel_nome ?? "sem responsável"}{p.conta_nome ? ` · ${p.conta_nome}` : ""}</span>
+                <span>{nomesDe(p) || "sem responsável"}{p.conta_nome ? ` · ${p.conta_nome}` : ""}</span>
                 <span className="flex items-center gap-2">
                   {p.tarefas_atrasadas > 0 && <span className="flex items-center gap-1 text-rose-300"><AlertTriangle size={12} />{p.tarefas_atrasadas}</span>}
                   {p.prazo && <span>até {data(p.prazo)}</span>}
@@ -99,14 +133,15 @@ function ListaProjetos() {
 function FormProjeto({ projeto, aoFechar }: { projeto?: Projeto; aoFechar: () => void }) {
   const qc = useQueryClient();
   const navegar = useNavigate();
-  const responsaveis = useResponsaveis();
+  const { eu } = useSessaoOs();
+  const [pessoas, setPessoas] = useState<string[]>(projeto ? projeto.responsaveis.map((r) => r.id) : eu ? [eu.id] : []);
   const [f, setF] = useState({
     nome: projeto?.nome ?? "", descricao: projeto?.descricao ?? "", cor: (projeto?.cor ?? "broto") as Cor,
-    responsavel_id: projeto?.responsavel_id ?? "", prazo: projeto?.prazo ?? "", status: (projeto?.status ?? "ativo") as StatusProjeto,
+    prazo: projeto?.prazo ?? "", status: (projeto?.status ?? "ativo") as StatusProjeto,
   });
   const salvar = useMutation({
     mutationFn: () => {
-      const corpo = { ...f, descricao: f.descricao || null, responsavel_id: f.responsavel_id || null, prazo: f.prazo || null };
+      const corpo = { ...f, descricao: f.descricao || null, responsaveis_ids: pessoas, prazo: f.prazo || null };
       return projeto
         ? api<Projeto>(`/os/projetos/${projeto.id}`, { metodo: "PATCH", corpo })
         : api<Projeto>("/os/projetos", { metodo: "POST", corpo: { ...corpo, status: undefined } });
@@ -127,12 +162,7 @@ function FormProjeto({ projeto, aoFechar }: { projeto?: Projeto; aoFechar: () =>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2"><label className="rotulo">Nome</label><input className="campo" required minLength={2} maxLength={120} placeholder="Ex.: Implantação Fazenda Boa Vista" {...campo("nome")} /></div>
         <div className="sm:col-span-2"><label className="rotulo">Descrição</label><textarea className="campo min-h-[70px]" maxLength={5000} {...campo("descricao")} /></div>
-        <div><label className="rotulo">Responsável</label>
-          <select className="campo" {...campo("responsavel_id")}>
-            <option value="">Eu</option>
-            {(responsaveis.data ?? []).map((r) => <option key={r.id} value={r.id}>{r.nome}</option>)}
-          </select>
-        </div>
+        <EscolhaResponsaveis atuais={projeto?.responsaveis ?? []} valor={pessoas} aoMudar={setPessoas} />
         <div><label className="rotulo">Prazo</label><input type="date" className="campo" {...campo("prazo")} /></div>
         <div>
           <span className="rotulo">Cor</span>
@@ -153,7 +183,7 @@ function FormProjeto({ projeto, aoFechar }: { projeto?: Projeto; aoFechar: () =>
       {salvar.error && <Erro erro={salvar.error} />}
       <div className="flex justify-end gap-2">
         <button type="button" className="btn-secundario" onClick={aoFechar}>Cancelar</button>
-        <button className="btn-primario" disabled={salvar.isPending}>{projeto ? "Salvar" : "Criar projeto"}</button>
+        <button className="btn-primario" disabled={salvar.isPending || pessoas.length === 0}>{projeto ? "Salvar" : "Criar projeto"}</button>
       </div>
     </form>
   );
@@ -173,7 +203,7 @@ function DetalheProjeto() {
       <Link to="/projetos" className="mb-3 inline-flex items-center gap-1 text-sm text-folha-900/60 hover:text-folha-950"><ArrowLeft size={15} /> Projetos</Link>
       <Cabecalho
         titulo={p.nome}
-        sub={[p.responsavel_nome && `Responsável: ${p.responsavel_nome}`, p.conta_nome, p.prazo && `Prazo: ${data(p.prazo)}`].filter(Boolean).join(" · ")}
+        sub={[p.responsaveis.length > 0 && `${p.responsaveis.length > 1 ? "Responsáveis" : "Responsável"}: ${nomesDe(p)}`, p.conta_nome, p.prazo && `Prazo: ${data(p.prazo)}`].filter(Boolean).join(" · ")}
         acoes={<>
           <Selo tom={TOM_STATUS_PROJETO[p.status]}>{ROTULO_STATUS_PROJETO[p.status]}</Selo>
           {pode("projetos", "editar") && !editando && <button className="btn-secundario" onClick={() => setEditando(true)}><Pencil size={15} /> Editar</button>}

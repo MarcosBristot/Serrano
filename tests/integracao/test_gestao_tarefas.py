@@ -154,3 +154,57 @@ def test_projeto_e_aviso_de_prazo(client: TestClient, admin: Conn, container: An
     resumo = client.get("/api/v1/os/tarefas-resumo", headers=joao["h"]).json()
     assert resumo["minhas_atrasadas"] >= 1
     assert any(x["nome"] == "Joao" and x["atrasadas"] >= 1 for x in resumo["por_pessoa"])
+
+
+def test_projeto_com_varios_responsaveis(client: TestClient, admin: Conn) -> None:
+    ceo = _pessoa(client, admin, "Marcos", ["admin"])
+    joao = _pessoa(client, admin, "Joao", ["operacao"])
+    ana = _pessoa(client, admin, "Ana", ["operacao"])
+    fin = _pessoa(client, admin, "Fin", ["financeiro"])
+
+    def nomes(p: dict[str, Any]) -> list[str]:
+        return [r["nome"] for r in p["responsaveis"]]
+
+    r = client.post(
+        "/api/v1/os/projetos",
+        json={"nome": "Coletor", "responsaveis_ids": [joao["id"], ceo["id"], joao["id"]]},
+        headers=ceo["h"],
+    )
+    assert r.status_code == 201, r.text
+    p = r.json()
+    assert nomes(p) == ["Joao", "Marcos"] and p["responsavel_id"] == joao["id"]
+    aviso = "Marcos colocou você como responsável pelo projeto Coletor"
+    assert _avisos(client, joao) == [aviso] and _avisos(client, ceo) == []
+
+    url = f"/api/v1/os/projetos/{p['id']}"
+    r = client.patch(
+        url, json={"responsaveis_ids": [joao["id"], ceo["id"], ana["id"]]}, headers=ceo["h"]
+    )
+    assert nomes(r.json()) == ["Joao", "Marcos", "Ana"]
+    assert _avisos(client, ana) == [aviso]
+    assert _avisos(client, joao) == [aviso]  # quem já estava não é avisado de novo
+
+    # mudar outro campo não mexe na lista; a listagem traz todos
+    client.patch(url, json={"cor": "ceu"}, headers=ceo["h"])
+    lista = client.get("/api/v1/os/projetos", headers=ana["h"]).json()
+    assert nomes(next(x for x in lista if x["id"] == p["id"])) == ["Joao", "Marcos", "Ana"]
+
+    # quem foi desativado continua na lista sem travar a edição, mas não entra em projeto novo
+    admin.execute("update gestao.colaboradores set ativo = false where id = %s", (joao["id"],))
+    r = client.patch(url, json={"responsaveis_ids": [joao["id"], ana["id"]]}, headers=ceo["h"])
+    assert r.status_code == 200 and nomes(r.json()) == ["Joao", "Ana"]
+    r = client.post(
+        "/api/v1/os/projetos", json={"nome": "Outro", "responsaveis_ids": [joao["id"]]},
+        headers=ceo["h"],
+    )  # fmt: skip
+    assert r.status_code == 422 and r.json()["code"] == "OS_RESPONSAVEL"
+
+    assert client.patch(url, json={"responsaveis_ids": []}, headers=ceo["h"]).status_code == 422
+    sem = client.patch(url, json={"responsaveis_ids": [fin["id"]]}, headers=fin["h"])
+    assert sem.status_code == 403
+
+    # formato antigo (uma pessoa) e padrão (quem criou) continuam valendo
+    r = client.patch(url, json={"responsavel_id": ana["id"]}, headers=ceo["h"])
+    assert nomes(r.json()) == ["Ana"]
+    r = client.post("/api/v1/os/projetos", json={"nome": "Padrão"}, headers=ceo["h"])
+    assert nomes(r.json()) == ["Marcos"]

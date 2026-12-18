@@ -68,6 +68,7 @@ class ProjetoIn(BaseModel):
     descricao: str | None = Field(None, max_length=5000)
     cor: CorTxt = "broto"
     responsavel_id: UUID | None = None
+    responsaveis_ids: list[UUID] | None = Field(None, min_length=1, max_length=20)
     conta_id: UUID | None = None
     prazo: date | None = None
 
@@ -78,6 +79,7 @@ class ProjetoPatch(BaseModel):
     status: StatusProjetoTxt | None = None
     cor: CorTxt | None = None
     responsavel_id: UUID | None = None
+    responsaveis_ids: list[UUID] | None = Field(None, min_length=1, max_length=20)
     conta_id: UUID | None = None
     prazo: date | None = None
 

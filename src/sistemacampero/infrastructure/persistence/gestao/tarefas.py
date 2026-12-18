@@ -36,6 +36,10 @@ _PROJETO = """
     p.id, p.nome, p.descricao, p.status, p.cor, p.responsavel_id, p.conta_id, p.prazo,
     p.criado_por, p.criado_em, p.atualizado_em, r.nome as responsavel_nome,
     c.nome as conta_nome,
+    coalesce((select jsonb_agg(jsonb_build_object('id', x.id, 'nome', x.nome) order by pr.ordem)
+              from gestao.projeto_responsaveis pr
+              join gestao.colaboradores x on x.id = pr.colaborador_id
+              where pr.projeto_id = p.id), '[]'::jsonb) as responsaveis,
     (select count(*) from gestao.tarefas t where t.projeto_id = p.id) as tarefas_total,
     (select count(*) from gestao.tarefas t where t.projeto_id = p.id and t.status = 'feito')
         as tarefas_feitas,
@@ -72,6 +76,17 @@ def _insert(tabela: str, campos: dict[str, Any]) -> tuple[Any, list[Any]]:
         sql.SQL(", ").join(sql.Placeholder() for _ in nomes),
     )
     return consulta, [campos[k] for k in nomes]
+
+
+def _gravar_responsaveis(conn: Any, projeto_id: UUID, ids: list[UUID]) -> None:
+    """Troca a lista inteira; a ordem é a escolhida na tela (a primeira é o dono padrão)."""
+    conn.execute("delete from gestao.projeto_responsaveis where projeto_id = %s", (projeto_id,))
+    for ordem, colaborador_id in enumerate(ids):
+        conn.execute(
+            "insert into gestao.projeto_responsaveis (projeto_id, colaborador_id, ordem)"
+            " values (%s, %s, %s)",
+            (projeto_id, colaborador_id, ordem),
+        )
 
 
 class PostgresTarefas:
@@ -208,19 +223,26 @@ class PostgresTarefas:
                 f"select {_PROJETO} {_DE_PROJETO} where p.id = %s", (projeto_id,)
             ).fetchone()
 
-    def criar_projeto(self, campos: dict[str, Any]) -> UUID:
+    def criar_projeto(self, campos: dict[str, Any], responsaveis: list[UUID]) -> UUID:
         consulta, valores = _insert("projetos", campos)
         with self._db.transacao(None) as conn:
             linha = conn.execute(consulta, valores).fetchone()
-        assert linha is not None
-        return UUID(str(linha["id"]))
+            assert linha is not None
+            projeto_id = UUID(str(linha["id"]))
+            _gravar_responsaveis(conn, projeto_id, responsaveis)
+        return projeto_id
 
-    def atualizar_projeto(self, projeto_id: UUID, campos: dict[str, Any]) -> None:
+    def atualizar_projeto(
+        self, projeto_id: UUID, campos: dict[str, Any], responsaveis: list[UUID] | None = None
+    ) -> None:
+        """``responsaveis=None`` não mexe na lista."""
         consulta, valores = _update("projetos", campos, CAMPOS_PROJETO)
         if not valores:
             return
         with self._db.transacao(None) as conn:
             conn.execute(consulta, [*valores, projeto_id])
+            if responsaveis is not None:
+                _gravar_responsaveis(conn, projeto_id, responsaveis)
 
     # ------------------------------------------------------------------ notificações
     def notificar(

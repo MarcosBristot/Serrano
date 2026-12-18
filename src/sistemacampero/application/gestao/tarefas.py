@@ -50,8 +50,10 @@ class RepositorioTarefas(Protocol):
     def remover_item(self, item_id: UUID) -> None: ...
     def listar_projetos(self, status: str | None = None) -> list[dict[str, Any]]: ...
     def obter_projeto(self, projeto_id: UUID) -> dict[str, Any] | None: ...
-    def criar_projeto(self, campos: dict[str, Any]) -> UUID: ...
-    def atualizar_projeto(self, projeto_id: UUID, campos: dict[str, Any]) -> None: ...
+    def criar_projeto(self, campos: dict[str, Any], responsaveis: list[UUID]) -> UUID: ...
+    def atualizar_projeto(
+        self, projeto_id: UUID, campos: dict[str, Any], responsaveis: list[UUID] | None = None
+    ) -> None: ...
     def notificar(
         self, colaborador_id: UUID, tipo: str, texto: str, link: str | None,
         autor_id: UUID | None, chave: str | None = None,
@@ -68,6 +70,7 @@ _ROTULO_CAMPO = {
     "responsavel_id": "responsável", "projeto_id": "projeto", "conta_id": "cliente",
     "oportunidade_id": "oportunidade", "prazo": "prazo", "etiquetas": "etiquetas",
     "recorrencia": "recorrência", "nome": "nome", "status": "status", "cor": "cor",
+    "responsaveis": "responsáveis",
 }  # fmt: skip
 
 
@@ -407,18 +410,37 @@ class ServicoTarefas:
         limpo = _limpo(campos)
         if not limpo.get("nome"):
             raise Invalido("Dê um nome ao projeto.", codigo="OS_NOME")
-        limpo["responsavel_id"] = limpo.get("responsavel_id") or autor.id
-        self._colaborador_ativo(limpo["responsavel_id"])
-        projeto_id = self._repo.criar_projeto({**limpo, "criado_por": autor.id})
+        responsaveis = self._responsaveis_pedidos(limpo) or [autor.id]
+        for ident in responsaveis:
+            self._colaborador_ativo(ident)
+        limpo["responsavel_id"] = responsaveis[0]
+        projeto_id = self._repo.criar_projeto({**limpo, "criado_por": autor.id}, responsaveis)
         self._registrar(
             "projeto", projeto_id, "mudanca", f"{autor.nome} criou o projeto.", {}, autor
         )
-        self._avisar(
-            limpo["responsavel_id"], autor, "projeto_atribuido",
-            f"{autor.nome} colocou você como responsável pelo projeto {limpo['nome']}",
-            f"/projetos/{projeto_id}",
-        )  # fmt: skip
+        self._avisar_responsaveis(responsaveis, autor, projeto_id, limpo["nome"])
         return self._projeto(projeto_id)
+
+    @staticmethod
+    def _responsaveis_pedidos(limpo: dict[str, Any]) -> list[UUID] | None:
+        """Tira ``responsaveis_ids`` dos campos (sem repetir, na ordem). Quem manda só o
+        ``responsavel_id`` (uma pessoa) continua funcionando. None = não pediu para mudar."""
+        ids = limpo.pop("responsaveis_ids", None)
+        if ids is not None:
+            return list(dict.fromkeys(ids))
+        if "responsavel_id" in limpo:
+            return [limpo["responsavel_id"]] if limpo["responsavel_id"] else []
+        return None
+
+    def _avisar_responsaveis(
+        self, ids: list[UUID], autor: Colaborador, projeto_id: UUID, nome: str
+    ) -> None:
+        for ident in ids:
+            self._avisar(
+                ident, autor, "projeto_atribuido",
+                f"{autor.nome} colocou você como responsável pelo projeto {nome}",
+                f"/projetos/{projeto_id}",
+            )  # fmt: skip
 
     def atualizar_projeto(
         self, autor: Colaborador, projeto_id: UUID, campos: dict[str, Any]
@@ -428,18 +450,37 @@ class ServicoTarefas:
         limpo = _limpo(campos)
         if "status" in limpo and limpo["status"]:
             limpo["status"] = str(StatusProjeto(limpo["status"]))
-        if "responsavel_id" in limpo:
-            self._colaborador_ativo(limpo["responsavel_id"])
+        atuais = [UUID(r["id"]) for r in antes["responsaveis"]]
+        pedidos = self._responsaveis_pedidos(limpo)
+        novos: list[UUID] = []
+        if pedidos is not None:
+            # Quem já estava pode ter sido desativado: só confere quem entra agora.
+            novos = [i for i in pedidos if i not in atuais]
+            for ident in novos:
+                self._colaborador_ativo(ident)
+            limpo["responsavel_id"] = pedidos[0] if pedidos else None
         mudou = {k: [_json(antes.get(k)), _json(v)] for k, v in limpo.items() if antes.get(k) != v}
-        if not mudou:
+        trocou = pedidos is not None and pedidos != atuais
+        if not mudou and not trocou:
             return antes
-        self._repo.atualizar_projeto(projeto_id, {k: limpo[k] for k in mudou})
+        gravar = {k: limpo[k] for k in mudou}
+        if trocou:
+            gravar["responsavel_id"] = limpo["responsavel_id"]
+        self._repo.atualizar_projeto(projeto_id, gravar, pedidos if trocou else None)
+        depois = self._projeto(projeto_id)
+        mudou.pop("responsavel_id", None)
+        if trocou:
+            mudou["responsaveis"] = [
+                [r["nome"] for r in antes["responsaveis"]],
+                [r["nome"] for r in depois["responsaveis"]],
+            ]
         self._registrar(
             "projeto", projeto_id, "mudanca",
             f"{autor.nome} alterou {', '.join(_ROTULO_CAMPO.get(k, k) for k in mudou)}.",
             mudou, autor,
         )  # fmt: skip
-        return self._projeto(projeto_id)
+        self._avisar_responsaveis(novos, autor, projeto_id, depois["nome"])
+        return depois
 
     # ------------------------------------------------------------------ avisos
     def notificacoes(self, quem: Colaborador, limite: int = 30) -> dict[str, Any]:

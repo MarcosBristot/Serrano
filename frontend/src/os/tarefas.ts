@@ -46,6 +46,8 @@ export interface Projeto {
   cor: Cor;
   responsavel_id: string | null;
   responsavel_nome: string | null;
+  /** Todas as pessoas responsáveis; a primeira é o dono padrão das tarefas novas. */
+  responsaveis: { id: string; nome: string }[];
   conta_id: string | null;
   conta_nome: string | null;
   prazo: string | null;
